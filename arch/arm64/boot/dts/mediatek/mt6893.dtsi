@@ -3199,7 +3199,7 @@ cpus {
 			#clock-cells = <1>;
 		};
 
-		u3phy: usb-phy0@11e40000 {
+		u3phy: usb0phy: usb-phy0@11e40000 {
 			compatible = "mediatek,generic-tphy-v2";
 			#address-cells = <2>;
 			#size-cells = <2>;
@@ -3280,7 +3280,7 @@ cpus {
 			#clock-cells = <1>;
 		};
 
-		mmc0: mmc@11230000 {
+		mmc0: msdc0: mmc@11230000 {
 			compatible = "mediatek,mt6779-mmc";
 			reg = <0 0x11230000 0 0x10000>,
 			      <0 0x11f50000 0 0x1000>;
@@ -3293,7 +3293,7 @@ cpus {
 			status = "disabled";
 		};
 
-		mmc1: mmc@11240000 {
+		mmc1: msdc1: mmc@11240000 {
 			compatible = "mediatek,mt6779-mmc";
 			reg = <0 0x11240000 0 0x1000>,
 			      <0 0x11e10000 0 0x1000>;
@@ -8293,7 +8293,7 @@ cpus {
 	};
 
 	goodix_fp: fingerprint {
-		compatible = "mediatek,goodix-fp";
+		compatible = "mediatek,fpc1022_irq", "mediatek,goodix-fp";
 	};
 
 	/* feature: $enable */

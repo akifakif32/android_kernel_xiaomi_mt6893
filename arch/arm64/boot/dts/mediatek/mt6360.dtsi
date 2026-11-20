@@ -9,7 +9,7 @@ status = "okay";
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-    subpmic_mtk: mt6360@34 {
+    subpmic_mtk: mt6360_pmu: mt6360@34 {
 		#interrupt-cells = <2>;
 		status = "ok";
 		compatible = "mediatek,mt6360";
