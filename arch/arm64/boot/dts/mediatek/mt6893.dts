@@ -1134,3 +1134,25 @@
 		};
 	};
 };
+
+/*
+ * The 4.14-era LK looks these nodes up by their root-level path
+ * (fdt_path_offset). The 6.12 base keeps the real ones under /soc, so
+ * give LK placeholders at the root.
+ */
+/ {
+	radio_md_cfg {
+		compatible = "mediatek,radio_md_cfg";
+	};
+
+	kp@10010000 {
+		compatible = "mediatek,kp";
+		reg = <0 0x10010000 0 0x1000>;
+	};
+
+	mddriver {
+		compatible = "mediatek,mddriver";
+		mediatek,md_id = <0>;
+	};
+};
+
