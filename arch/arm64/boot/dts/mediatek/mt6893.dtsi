@@ -20,8 +20,8 @@
 #include <dt-bindings/soc/mediatek,boot-mode.h>
 
 / {
-	model = "MediaTek MT6893";
-	compatible = "mediatek,mt6893";
+	model = "MT6893";
+	compatible = "mediatek,MT6893";
 	interrupt-parent = <&gic>;
 	#address-cells = <2>;
 	#size-cells = <2>;
