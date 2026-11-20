@@ -3017,6 +3017,7 @@ cpus {
 			bootmode = <&chosen>;
 
 			mediatek,ufs-disable-ah8;
+			mediatek,ufs-disable-mcq;
 			mediatek,ufs-broken-vcc;
 			mediatek,ufs-perf-huristic;
 
