@@ -195,3 +195,6 @@ obj-$(CONFIG_CDX_BUS)		+= cdx/
 obj-$(CONFIG_DPLL)		+= dpll/
 
 obj-$(CONFIG_S390)		+= s390/
+
+# MediaTek device modules built into the kernel tree (isolated: Makefile.ext overrides LINUXINCLUDE)
+obj-$(CONFIG_DEVICE_MODULES_ALLOW_BUILTIN) += mtk-ext/
