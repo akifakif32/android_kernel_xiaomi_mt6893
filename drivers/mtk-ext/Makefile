@@ -92,6 +92,8 @@ obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/net/phy/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/iommu/
 
+obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/phy/mediatek/
+
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/devfreq/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/misc/mediatek/
