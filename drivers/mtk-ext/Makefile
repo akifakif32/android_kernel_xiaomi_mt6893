@@ -91,6 +91,7 @@ obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/net/ethernet/stmicro/
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/net/phy/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/iommu/
+obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/dma-buf/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/phy/mediatek/
 
