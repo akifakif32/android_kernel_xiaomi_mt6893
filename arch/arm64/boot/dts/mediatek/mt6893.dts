@@ -1109,6 +1109,21 @@
 	};
 };
 
+/*
+ * The stock dtbo overlay adds panel1@0, the k11t 42 02 0a panel, but powers
+ * it by writing PMIC registers. Give it the regulators the 6.12 driver uses.
+ */
+&dsi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	panel1@0 {
+		reg = <0>;
+		vddi-supply = <&mt6359p_vm18_reg>;
+		vci-supply = <&mt6359p_vibr_reg>;
+	};
+};
+
 &pio {
 	pinctrl_state_mode_idle: pinctrl_state_mode_idle {
 		pins_cmd0_dat {
