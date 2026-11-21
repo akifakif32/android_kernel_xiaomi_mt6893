@@ -1859,6 +1859,12 @@ cpus {
 				<&gce CMDQ_EVENT_MDP_RDMA0_SOF>;
 		};
 
+		cmdq_config: cmdq-config@0 {
+			gce-core-num = <2>;
+			sec-cmdq-enable = <0 0>;
+			cmdq-first-err-disable = <1 1>;
+		};
+
 		cmdq-test {
 			compatible = "mediatek,cmdq-test";
 			mediatek,gce = <&gce_m>;
