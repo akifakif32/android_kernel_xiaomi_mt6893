@@ -217,7 +217,7 @@
 
 	pdc: pdc {
 		compatible = "mediatek,charger,pd";
-		gauge = <&mtk_gauge>;
+		gauge = <&bq27z561_i2c9>;
 
 		min_charger_voltage = <4600000>;
 		pd_vbus_low_bound = <5000000>;
@@ -624,7 +624,7 @@
 
 	charger: charger {
 		compatible = "mediatek,charger";
-		gauge = <&mtk_gauge>;
+		gauge = <&bq27z561_i2c9>;
 		charger = <&mt6360_chg>;
 		bootmode = <&chosen>;
 		pmic = <&pmic>;
@@ -697,6 +697,7 @@
 
 	rt-pd-manager {
 		compatible = "mediatek,rt-pd-manager";
+		nr-port = <1>;
 	};
 
 	usb_boost: usb-boost-manager {
@@ -711,6 +712,8 @@
 		compatible = "mediatek,pd_adapter";
 		boot_mode = <&chosen>;
 		adapter_name = "pd_adapter";
+		adapter-name = "pd_adapter";
+		nr-port = <1>;
 		force_cv;
 		phys = <&u2port0 PHY_TYPE_USB2>;
 		phy-names = "usb2-phy";
@@ -1268,5 +1271,10 @@
 &i2c9 {
 	ch-offset-i2c = <0x100>;
 	ch-offset-scp = <0x200>;
+
+	/* The stock dtbo fills in this node; the charger manager needs its phandle. */
+	bq27z561_i2c9: bq27z561_i2c9@55 {
+		reg = <0x55>;
+	};
 };
 
