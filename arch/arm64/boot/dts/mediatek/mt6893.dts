@@ -1220,3 +1220,24 @@
 	regulator-always-on;
 };
 
+/*
+ * Display backlight as in the stock DT: an 11-bit DCS 0x51 level, mapped
+ * 1:1 to the panel.
+ *
+ * The OPLUS "apollo" brightness reporting has no counterpart here. With it
+ * the driver reads the level back from its unset report (0) at registration
+ * and writes that to the panel, which blanks the LK logo until the first
+ * brightness change. Without it the driver leaves the level set by the LK
+ * alone until userspace writes one.
+ */
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+
+	backlight {
+		max-brightness = <2047>;
+		max-hw-brightness = <2047>;
+		default-state = "on";
+		apollo-state = "disable";
+	};
+};
+
