@@ -479,7 +479,12 @@ static u8
 		[BQ27XXX_REG_TEMP] = 0x06,
 		[BQ27XXX_REG_INT_TEMP] = INVALID_REG_ADDR,
 		[BQ27XXX_REG_VOLT] = 0x08,
-		[BQ27XXX_REG_AI] = 0x14,
+		/*
+		 * Current() rather than AverageCurrent() (0x14), which stays 0 on
+		 * the gauge of the Xiaomi 11T while Current() reports the real
+		 * charge and discharge current. The status is derived from it.
+		 */
+		[BQ27XXX_REG_AI] = 0x0c,
 		[BQ27XXX_REG_FLAGS] = 0x0a,
 		[BQ27XXX_REG_TTE] = 0x16,
 		[BQ27XXX_REG_TTF] = 0x18,
