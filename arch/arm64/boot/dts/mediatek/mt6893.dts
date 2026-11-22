@@ -1241,3 +1241,32 @@
 	};
 };
 
+/*
+ * These controllers are shared with the camera CCU: each has an AP channel at
+ * 0x100 and a CCU channel at 0x200, and none of their registers can be written
+ * until the AP channel is selected (shadow register mode in MULTI_DMA). Without
+ * the offsets every transfer timed out, leaving the fuel gauge, the haptic
+ * driver and the cameras unreachable. The stock DT sets the same offsets as
+ * ch_offset_default and ch_offset_ccu; this driver calls the 0x200 channel the
+ * SCP one and routes its interrupt there.
+ */
+&i2c2 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+};
+
+&i2c4 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+};
+
+&i2c8 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+};
+
+&i2c9 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+};
+
