@@ -78,6 +78,8 @@ obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/gpu/drm/mediatek/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/input/touchscreen/
 
+obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/input/misc/
+
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/gpu/drm/panel/
 
 obj-y += ../../$(DEVICE_MODULES_REL_DIR)/drivers/gpu/drm/bridge/
