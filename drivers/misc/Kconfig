@@ -645,4 +645,15 @@ source "drivers/misc/uacce/Kconfig"
 source "drivers/misc/pvpanic/Kconfig"
 source "drivers/misc/mchp_pci1xxxx/Kconfig"
 source "drivers/misc/keba/Kconfig"
+config AGATE_RAM_CONSOLE
+	bool "Clear the reboot reason in the MediaTek RAM console at boot"
+	depends on ARCH_MEDIATEK && OF
+	help
+	  The MediaTek LK keeps a RAM console in SRAM and checks its last
+	  reboot reason on every boot. A left-over exception type makes it
+	  handle the boot as abnormal: it saves an exception dump and does a
+	  full PMIC reset, which also drops the reboot mode, so "reboot
+	  bootloader" ends in a normal boot. The vendor kernel clears this
+	  area at boot; this does the same without the vendor AEE code.
+
 endmenu
