@@ -1185,3 +1185,25 @@
 				0 0 0>;
 };
 
+/*
+ * The CPU and SRAM rails run in hardware mode (the preloader reports "vproc/
+ * vsram run as hw default") and have no consumer in the kernel, so the
+ * regulator core switched them off as unused 30 seconds into boot. That only
+ * worked because the PMIC ignores the software enable bit in hardware mode.
+ */
+&mt6359p_vproc1_reg {
+	regulator-always-on;
+};
+
+&mt6359p_vproc2_reg {
+	regulator-always-on;
+};
+
+&mt6359p_vsram_others_reg {
+	regulator-always-on;
+};
+
+&mt6359p_vsram_md_reg {
+	regulator-always-on;
+};
+
