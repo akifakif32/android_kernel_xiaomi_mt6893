@@ -150,6 +150,15 @@ static int bq27xxx_battery_i2c_probe(struct i2c_client *client)
 	char *name;
 	long num;
 
+	/*
+	 * Xiaomi 11T (agate): the stock dtbo describes the gauge on two buses
+	 * and only one of them has it. Skip the one that does not answer
+	 * instead of registering a battery that cannot be read.
+	 */
+	if (strstarts(id->name, "bq27z561_i2c") &&
+	    i2c_smbus_read_word_data(client, 0x00) < 0)
+		return -ENODEV;
+
 	/* Get new ID for the new battery device */
 	num = ida_alloc(&battery_id, GFP_KERNEL);
 	if (num < 0)
@@ -242,6 +251,13 @@ static const struct i2c_device_id bq27xxx_i2c_id_table[] = {
 	{ "bq27441", BQ27441 },
 	{ "bq27621", BQ27621 },
 	{ "bq27z561", BQ27Z561 },
+	/*
+	 * Xiaomi 11T (agate): the stock dtbo describes the gauge as
+	 * "ti,bq27z561_i2c0" and "ti,bq27z561_i2c9", one node per bus it may
+	 * sit on, which gives these client names.
+	 */
+	{ "bq27z561_i2c0", BQ27Z561 },
+	{ "bq27z561_i2c9", BQ27Z561 },
 	{ "bq28z610", BQ28Z610 },
 	{ "bq34z100", BQ34Z100 },
 	{ "bq78z100", BQ78Z100 },
