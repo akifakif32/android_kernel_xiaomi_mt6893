@@ -1207,3 +1207,16 @@
 	regulator-always-on;
 };
 
+/*
+ * Audio 1.8 V. The stock DT describes it as a fixed regulator, so the stock
+ * kernel can never switch it off; keep it on until the audio drivers claim it.
+ */
+&mt6359p_vaud18_reg {
+	regulator-always-on;
+};
+
+/* MT6360 LDO1 ("VMC" in the stock DT) is always-on in the stock DT. */
+&mt_pmic_vfp_ldo_reg {
+	regulator-always-on;
+};
+
