@@ -507,6 +507,22 @@ static int mtu3_gadget_pullup(struct usb_gadget *gadget, int is_on)
 	}
 
 	spin_unlock_irqrestore(&mtu->lock, flags);
+
+	/*
+	 * The MediaTek charger drivers hold back BC1.2 detection until the
+	 * gadget is up (a "CDP block"), so that the detection does not upset
+	 * the enumeration on a charging downstream port. The MediaTek mtu3
+	 * tells them by dropping the cdp-block property of its node at the
+	 * first pullup.
+	 */
+	if (!mtu->is_gadget_ready && is_on) {
+		struct device_node *np = mtu->dev->of_node;
+
+		dev_info(mtu->dev, "remove cdp-block property\n");
+		of_remove_property(np, of_find_property(np, "cdp-block", NULL));
+		mtu->is_gadget_ready = 1;
+	}
+
 	pm_runtime_put(mtu->dev);
 
 	return 0;
