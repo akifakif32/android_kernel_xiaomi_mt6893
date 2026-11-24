@@ -2699,6 +2699,8 @@ cpus {
 			clock-names = "main", "dma";
 			clock-div = <1>;
 			mediatek,control-rs-stop;
+			/* no AP DMA channel, as in the 4.14 DT */
+			mediatek,fifo_only;
 		};
 
 		i2c12: i2c@1101b000 {
