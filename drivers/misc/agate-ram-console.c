@@ -16,11 +16,19 @@
  * reset before it reads the reboot mode from the RGU, so "reboot bootloader"
  * ends in a normal boot. The vendor kernel (mboot_params) clears everything
  * from off_linux to the end of the buffer at boot; do the same.
+ *
+ * The 4.14 RAM console driver (mtk_ram_console.c) also takes records into
+ * struct last_reboot_reason for the exception dumps. The MT6893 gpufreq
+ * driver and the Mali platform code record the GPU DVFS state there
+ * (aee_rr_rec_gpu_dvfs_*(), aee_rr_curr_gpu_dvfs_status()); keep the
+ * buffer mapped and take them at the 4.14 offsets, which the stock LK and
+ * its exception dumps go by (aarch64, NR_CPUS 8: sizeof 0x3f0).
  */
 
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #include <linux/align.h>
+#include <linux/export.h>
 #include <linux/init.h>
 #include <linux/io.h>
 #include <linux/of.h>
@@ -37,6 +45,49 @@
 #define RC_OFF_LLK	0x14
 #define RC_SZ_LK	0x18
 #define RC_OFF_LINUX	0x2c
+
+/* struct last_reboot_reason of the 4.14 mtk_ram_console.c */
+#define RR_GPU_DVFS_VGPU	0x22a
+#define RR_GPU_DVFS_OPPIDX	0x22b
+#define RR_GPU_DVFS_STATUS	0x22c
+#define RR_GPU_DVFS_POWER_COUNT	0x22d
+#define RR_SIZE			0x3f0
+
+static void __iomem *agate_rr;
+
+void aee_rr_rec_gpu_dvfs_vgpu(u8 val)
+{
+	if (agate_rr)
+		writeb(val, agate_rr + RR_GPU_DVFS_VGPU);
+}
+EXPORT_SYMBOL(aee_rr_rec_gpu_dvfs_vgpu);
+
+void aee_rr_rec_gpu_dvfs_oppidx(u8 val)
+{
+	if (agate_rr)
+		writeb(val, agate_rr + RR_GPU_DVFS_OPPIDX);
+}
+EXPORT_SYMBOL(aee_rr_rec_gpu_dvfs_oppidx);
+
+void aee_rr_rec_gpu_dvfs_status(u8 val)
+{
+	if (agate_rr)
+		writeb(val, agate_rr + RR_GPU_DVFS_STATUS);
+}
+EXPORT_SYMBOL(aee_rr_rec_gpu_dvfs_status);
+
+u8 aee_rr_curr_gpu_dvfs_status(void)
+{
+	return agate_rr ? readb(agate_rr + RR_GPU_DVFS_STATUS) : 0;
+}
+EXPORT_SYMBOL(aee_rr_curr_gpu_dvfs_status);
+
+void aee_rr_rec_gpu_dvfs_power_count(int val)
+{
+	if (agate_rr)
+		writeb((s8)val, agate_rr + RR_GPU_DVFS_POWER_COUNT);
+}
+EXPORT_SYMBOL(aee_rr_rec_gpu_dvfs_power_count);
 
 static int __init agate_ram_console_init(void)
 {
@@ -79,6 +130,10 @@ static int __init agate_ram_console_init(void)
 	memset_io(rc + off_linux, 0, size - off_linux);
 	pr_info("%#x: cleared the last reboot reason (fiq_step %#x, exp_type %#x)\n",
 		start, fiq_step, exp_type);
+	if (off_linux + RR_SIZE <= size) {
+		agate_rr = rc + off_linux;
+		return 0;
+	}
 out:
 	iounmap(rc);
 	return 0;
