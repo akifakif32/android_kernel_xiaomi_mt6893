@@ -50,3 +50,13 @@ config SCSI_UFS_HWMON
 	  a hardware monitoring device will be created for the UFS device.
 
 	  If unsure, say N.
+
+config SCSI_UFS_MTK_IOCTL
+	bool "MediaTek UFS RPMB ioctl"
+	help
+	  The UFS_IOCTL_RPMB ioctl of the MediaTek 4.14 kernels: lists of RPMB
+	  frames, issued on a UFS LU block device, that go to the RPMB well
+	  known LU. The Microtrust TEE daemon of MediaTek phones
+	  (libteei_daemon_vfs) reaches the UFS RPMB through it.
+
+	  If unsure, say N.
