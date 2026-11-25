@@ -828,6 +828,42 @@ cpus {
 		target-bitmask = <0x2>; /* MCUPM */
 	};
 
+	/*
+	 * Legacy thermal (thermal_monitor): CPU temperatures from LVTS and the
+	 * board NTCs, as in the MTK mt6893.dts. They give the mtktscpu, mtktsAP
+	 * and mtktsbtsmdpa zones the vendor thermal HAL looks for, the thermal
+	 * zones of the 4.14 kernel (therm_ctrl@1100b000, thermal-sensor1-3).
+	 */
+	lvts@1100b000 {
+		compatible = "mediatek,mt6893-lvts";
+		reg = <0 0x1100b000 0 0x26e200>;
+		interrupts = <GIC_SPI 169 IRQ_TYPE_LEVEL_HIGH 0>,
+			     <GIC_SPI 170 IRQ_TYPE_LEVEL_HIGH 0>;
+		clocks = <&infracfg_ao_clk CLK_IFRAO_THERM>;
+		clock-names = "lvts_clk";
+		resets = <&infracfg_rst 0>, <&infracfg_rst 1>;
+		nvmem-cells = <&lvts_e_data1 &lvts_e_data2>;
+		nvmem-cell-names = "e_data1", "e_data2";
+	};
+
+	tboard_thermistor1: thermal-sensor1 {
+		compatible = "mediatek,mtboard-thermistor1";
+		io-channels = <&auxadc 0>;
+		io-channel-names = "thermistor-ch0";
+	};
+
+	tboard_thermistor2: thermal-sensor2 {
+		compatible = "mediatek,mtboard-thermistor2";
+		io-channels = <&auxadc 1>;
+		io-channel-names = "thermistor-ch1";
+	};
+
+	tboard_thermistor3: thermal-sensor3 {
+		compatible = "mediatek,mtboard-thermistor3";
+		io-channels = <&auxadc 2>;
+		io-channel-names = "thermistor-ch2";
+	};
+
 	eemgpu_fsm: eemgpu_fsm@1100b000 {
 		compatible = "mediatek,eemgpu_fsm";
 		reg = <0 0x1100b000 0 0x1000>;
