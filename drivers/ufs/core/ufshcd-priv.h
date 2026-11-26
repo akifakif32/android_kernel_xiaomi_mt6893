@@ -39,6 +39,11 @@ static inline u16 ufshcd_upiu_wlun_to_scsi_wlun(u8 upiu_wlun_id)
 #ifdef CONFIG_SCSI_UFS_MTK_IOCTL
 int ufshcd_mtk_ioctl(struct scsi_device *dev, unsigned int cmd,
 		     void __user *buffer);
+void ufshcd_mtk_rpmb_add(struct ufs_hba *hba);
+#else
+static inline void ufshcd_mtk_rpmb_add(struct ufs_hba *hba)
+{
+}
 #endif
 
 static inline bool ufshcd_keep_autobkops_enabled_except_suspend(

@@ -8852,6 +8852,9 @@ static int ufshcd_add_lus(struct ufs_hba *hba)
 	if (ret)
 		goto out;
 
+	/* /dev/rpmb0 of the MediaTek 4.14 kernels, on the RPMB W-LU */
+	ufshcd_mtk_rpmb_add(hba);
+
 	/* Initialize devfreq after UFS device is detected */
 	if (ufshcd_is_clkscaling_supported(hba)) {
 		memcpy(&hba->clk_scaling.saved_pwr_info,

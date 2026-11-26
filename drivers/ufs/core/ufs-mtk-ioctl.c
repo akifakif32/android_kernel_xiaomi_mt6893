@@ -15,9 +15,15 @@
  * bRPMB_ReadWriteSize in the RPMB class device (ufshcd_rpmb_add()). Here
  * the W-LU that ufshcd_scsi_add_wlus() adds is looked up on the host, and
  * the size read from the geometry descriptor on first use.
+ *
+ * /dev/rpmb0 of drivers/char/rpmb/rpmb-mtk.c there is at the end.
  */
 
+#include <linux/cdev.h>
+#include <linux/device.h>
+#include <linux/fs.h>
 #include <linux/mutex.h>
+#include <linux/random.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
 #include <linux/unaligned.h>
@@ -280,4 +286,337 @@ int ufshcd_mtk_ioctl(struct scsi_device *dev, unsigned int cmd,
 	}
 
 	return err;
+}
+
+/*
+ * /dev/rpmb0, the RPMB device of drivers/char/rpmb/rpmb-mtk.c of 4.14
+ * (rpmb_init(), rpmb_fops_ufs on a UFS phone). The vendor init of the
+ * Microtrust TEE (microtrust.rc, ro.boot.tee_type=2) hands it to teei_daemon
+ * on fs, and the TEE, the gatekeeper TA among others, opens it through tz_vfs
+ * and does its RPMB accesses with the RPMB_IOCTL_SOTER_* commands. Without it
+ * the gatekeeper TA dies (TEEC_ERROR_TARGET_DEAD) and no lock screen
+ * credential is accepted.
+ *
+ * 4.14 built the command sequences in rpmb_cmd_req() (drivers/char/rpmb/core.c)
+ * and sent them through the RPMB class device of the UFS host; here they go
+ * to the RPMB W-LU the way UFS_IOCTL_RPMB does, under the same lock. Only the
+ * Microtrust commands are here, as 4.14 runs them with use_mitee false
+ * (androidboot.tee_type=2): the write counter goes back as an u32.
+ */
+
+/* drivers/char/rpmb/rpmb-mtk.h of 4.14 */
+#define RPMB_IOCTL_SOTER_WRITE_DATA	5
+#define RPMB_IOCTL_SOTER_READ_DATA	6
+#define RPMB_IOCTL_SOTER_GET_CNT	7
+#define RPMB_IOCTL_SOTER_GET_WR_SIZE	8
+#define RPMB_IOCTL_SOTER_SET_KEY	9
+
+enum {
+	RPMB_SUCCESS = 0,
+	RPMB_HMAC_ERROR,
+	RPMB_RESULT_ERROR,
+	RPMB_WC_ERROR,
+	RPMB_NONCE_ERROR,
+};
+
+/* rpmb-mtk.c of 4.14: an u32 size, then the frames of the command */
+#define RPMB_DATA_BUFF_SIZE		(1024 * 24)
+
+/* include/uapi/linux/rpmb.h of 4.14 */
+#define RPMB_PROGRAM_KEY		0x1
+#define RPMB_GET_WRITE_COUNTER		0x2
+#define RPMB_WRITE_DATA			0x3
+#define RPMB_READ_DATA			0x4
+#define RPMB_RESULT_READ		0x5
+
+struct ufs_mtk_rpmb_frame {		/* struct rpmb_frame */
+	u8 stuff[196];
+	u8 key_mac[32];
+	u8 data[256];
+	u8 nonce[16];
+	__be32 write_counter;
+	__be16 addr;
+	__be16 block_count;
+	__be16 result;
+	__be16 req_resp;
+} __packed;
+
+static_assert(sizeof(struct ufs_mtk_rpmb_frame) == RPMB_FRAME_SIZE);
+
+struct ufs_mtk_rpmb_xfer {		/* struct rpmb_cmd */
+	bool out;
+	void *frames;
+	u32 nframes;
+};
+
+static struct ufs_hba *ufs_mtk_rpmb_hba;
+static struct cdev ufs_mtk_rpmb_cdev;
+
+/* The cmd_seq of the 4.14 UFS RPMB device, under the 4.14 hba->rpmb_lock */
+static int ufs_mtk_rpmb_cmd_seq(struct ufs_hba *hba,
+				const struct ufs_mtk_rpmb_xfer *xfer, int n)
+{
+	struct scsi_device *sdev;
+	int ret = 0;
+	int i;
+
+	sdev = scsi_device_lookup(hba->host, 0, 0,
+			ufshcd_upiu_wlun_to_scsi_wlun(UFS_UPIU_RPMB_WLUN));
+	if (!sdev)
+		return -ENODEV;
+	if (!scsi_device_online(sdev)) {
+		ret = -ENODEV;
+		goto out_put;
+	}
+
+	ufshcd_rpm_get_sync(hba);
+	mutex_lock(&ufs_mtk_rpmb_lock);
+	for (i = 0; i < n && !ret; i++)
+		ret = ufs_mtk_rpmb_security(sdev, xfer[i].out, xfer[i].frames,
+					    xfer[i].nframes);
+	mutex_unlock(&ufs_mtk_rpmb_lock);
+	ufshcd_rpm_put_sync(hba);
+
+out_put:
+	scsi_device_put(sdev);
+	return ret;
+}
+
+/* rpmb_request_verify() of 4.14 */
+static int ufs_mtk_rpmb_verify(struct ufs_hba *hba,
+			       const struct ufs_mtk_rpmb_frame *req, u16 type,
+			       u32 nin, u32 nout)
+{
+	u16 req_type = be16_to_cpu(req->req_resp);
+	u16 block_count = be16_to_cpu(req->block_count);
+
+	if (req_type != type ||
+	    (type == RPMB_WRITE_DATA &&
+	     (block_count > ufs_mtk_rpmb_get_rw_size(hba) ||
+	      block_count > nin)) ||
+	    (type == RPMB_READ_DATA && block_count > nout)) {
+		dev_notice(hba->dev,
+			   "rpmb0: bad request 0x%04x (0x%04x), block count %u, %u/%u frames\n",
+			   req_type, type, block_count, nin, nout);
+		return -EINVAL;
+	}
+
+	return 0;
+}
+
+/*
+ * rpmb_req_write_data_ufs() and ut_rpmb_req_set_key_ufs() of 4.14: the
+ * frames, a result read request, the result. The TEE checks the write
+ * counter in the first frame, so the result goes there.
+ */
+static int ufs_mtk_rpmb_soter_write(struct ufs_hba *hba, u8 *frames,
+				    u32 nframes, u16 type)
+{
+	struct ufs_mtk_rpmb_xfer xfer[3];
+	struct ufs_mtk_rpmb_frame *res;
+	int ret;
+
+	ret = ufs_mtk_rpmb_verify(hba, (void *)frames, type, nframes, 1);
+	if (ret)
+		return ret;
+
+	res = kzalloc(sizeof(*res), GFP_KERNEL);
+	if (!res)
+		return -ENOMEM;
+	res->req_resp = cpu_to_be16(RPMB_RESULT_READ);
+
+	xfer[0] = (struct ufs_mtk_rpmb_xfer){ true, frames, nframes };
+	xfer[1] = (struct ufs_mtk_rpmb_xfer){ true, res, 1 };
+	xfer[2] = (struct ufs_mtk_rpmb_xfer){ false, res, 1 };
+	ret = ufs_mtk_rpmb_cmd_seq(hba, xfer, ARRAY_SIZE(xfer));
+
+	memcpy(frames, res, RPMB_FRAME_SIZE);
+	/* As on 4.14, only programming the key fails on the result */
+	if (!ret && type == RPMB_PROGRAM_KEY && res->result)
+		ret = RPMB_RESULT_ERROR;
+
+	kfree(res);
+	return ret;
+}
+
+/*
+ * rpmb_req_read_data_ufs() of 4.14: the request, then the frames into the
+ * same buffer. UFS wants the block count in the request, which the TEE
+ * leaves 0 as eMMC wants it.
+ */
+static int ufs_mtk_rpmb_soter_read(struct ufs_hba *hba, u8 *frames,
+				   u32 nframes)
+{
+	struct ufs_mtk_rpmb_frame *req = (void *)frames;
+	const struct ufs_mtk_rpmb_xfer xfer[] = {
+		{ true, frames, 1 },
+		{ false, frames, nframes },
+	};
+	int ret;
+
+	req->block_count = cpu_to_be16(nframes);
+	ret = ufs_mtk_rpmb_verify(hba, req, RPMB_READ_DATA, 1, nframes);
+	if (ret)
+		return ret;
+
+	return ufs_mtk_rpmb_cmd_seq(hba, xfer, ARRAY_SIZE(xfer));
+}
+
+/* rpmb_req_get_wc_ufs(NULL, &wc, NULL) of 4.14 */
+static int ufs_mtk_rpmb_soter_get_cnt(struct ufs_hba *hba, u32 *wc)
+{
+	struct ufs_mtk_rpmb_xfer xfer[2];
+	struct ufs_mtk_rpmb_frame *f;
+	int ret;
+
+	/* Request and response, not on the stack: they go to the device */
+	f = kcalloc(2, sizeof(*f), GFP_KERNEL);
+	if (!f)
+		return -ENOMEM;
+	f[0].req_resp = cpu_to_be16(RPMB_GET_WRITE_COUNTER);
+	get_random_bytes(f[0].nonce, sizeof(f[0].nonce));
+
+	xfer[0] = (struct ufs_mtk_rpmb_xfer){ true, &f[0], 1 };
+	xfer[1] = (struct ufs_mtk_rpmb_xfer){ false, &f[1], 1 };
+	ret = ufs_mtk_rpmb_cmd_seq(hba, xfer, ARRAY_SIZE(xfer));
+	if (ret)
+		goto out;
+
+	if (memcmp(f[0].nonce, f[1].nonce, sizeof(f[0].nonce))) {
+		dev_err(hba->dev, "rpmb0: write counter nonce mismatch\n");
+		ret = RPMB_NONCE_ERROR;
+	} else if (f[1].result) {
+		dev_err(hba->dev, "rpmb0: write counter result 0x%04x\n",
+			be16_to_cpu(f[1].result));
+		ret = RPMB_RESULT_ERROR;
+	} else {
+		*wc = be32_to_cpu(f[1].write_counter);
+	}
+
+out:
+	kfree(f);
+	return ret;
+}
+
+/* rpmb_ioctl_ufs() of 4.14, the RPMB_IOCTL_SOTER_* commands */
+static long ufs_mtk_rpmb_ioctl(struct file *file, unsigned int cmd,
+			       unsigned long arg)
+{
+	struct ufs_hba *hba = READ_ONCE(ufs_mtk_rpmb_hba);
+	void __user *uarg = (void __user *)arg;
+	u32 size, nframes, val;
+	__le32 lsize;
+	u8 *buf;
+	long ret;
+
+	switch (cmd) {
+	case RPMB_IOCTL_SOTER_GET_CNT:
+		ret = ufs_mtk_rpmb_soter_get_cnt(hba, &val);
+		if (!ret && copy_to_user(uarg, &val, sizeof(val)))
+			ret = -EFAULT;
+		return ret;
+	case RPMB_IOCTL_SOTER_GET_WR_SIZE:
+		val = ufs_mtk_rpmb_get_rw_size(hba);
+		return copy_to_user(uarg, &val, sizeof(val)) ? -EFAULT : 0;
+	case RPMB_IOCTL_SOTER_WRITE_DATA:
+	case RPMB_IOCTL_SOTER_READ_DATA:
+	case RPMB_IOCTL_SOTER_SET_KEY:
+		break;
+	default:
+		dev_notice(hba->dev, "rpmb0: unsupported ioctl %u\n", cmd);
+		return -ENOTTY;
+	}
+
+	/* The size, little endian, and that many bytes of frames */
+	if (copy_from_user(&lsize, uarg, sizeof(lsize)))
+		return -EFAULT;
+	size = le32_to_cpu(lsize);
+	nframes = size / RPMB_FRAME_SIZE;
+	if (size > RPMB_DATA_BUFF_SIZE - sizeof(lsize) || !nframes)
+		return -EINVAL;
+
+	buf = kmalloc(sizeof(lsize) + size, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
+	if (copy_from_user(buf, uarg, sizeof(lsize) + size)) {
+		ret = -EFAULT;
+		goto out;
+	}
+
+	switch (cmd) {
+	case RPMB_IOCTL_SOTER_WRITE_DATA:
+		ret = ufs_mtk_rpmb_soter_write(hba, buf + sizeof(lsize),
+					       nframes, RPMB_WRITE_DATA);
+		break;
+	case RPMB_IOCTL_SOTER_READ_DATA:
+		ret = ufs_mtk_rpmb_soter_read(hba, buf + sizeof(lsize),
+					      nframes);
+		break;
+	default:
+		/* rpmb_cmd_req() of 4.14 sends one frame for the key */
+		ret = ufs_mtk_rpmb_soter_write(hba, buf + sizeof(lsize), 1,
+					       RPMB_PROGRAM_KEY);
+		break;
+	}
+
+	if (!ret && copy_to_user(uarg, buf, sizeof(lsize) + size))
+		ret = -EFAULT;
+out:
+	kfree(buf);
+	return ret;
+}
+
+static const struct file_operations ufs_mtk_rpmb_fops = {
+	.owner		= THIS_MODULE,
+	.unlocked_ioctl	= ufs_mtk_rpmb_ioctl,
+};
+
+/**
+ * ufshcd_mtk_rpmb_add - add /dev/rpmb0, rpmb_init() of 4.14
+ * @hba: per-adapter instance, with its RPMB W-LU added
+ */
+void ufshcd_mtk_rpmb_add(struct ufs_hba *hba)
+{
+	struct class *class;
+	struct device *dev;
+	dev_t devt;
+	int ret;
+
+	if (ufs_mtk_rpmb_hba)
+		return;
+
+	ret = alloc_chrdev_region(&devt, 0, 1, "rpmb");
+	if (ret)
+		goto err;
+
+	WRITE_ONCE(ufs_mtk_rpmb_hba, hba);
+	cdev_init(&ufs_mtk_rpmb_cdev, &ufs_mtk_rpmb_fops);
+	ret = cdev_add(&ufs_mtk_rpmb_cdev, devt, 1);
+	if (ret)
+		goto err_region;
+
+	class = class_create("rpmb");
+	if (IS_ERR(class)) {
+		ret = PTR_ERR(class);
+		goto err_cdev;
+	}
+
+	dev = device_create(class, NULL, devt, NULL, "rpmb%d", 0);
+	if (IS_ERR(dev)) {
+		ret = PTR_ERR(dev);
+		goto err_class;
+	}
+
+	dev_info(hba->dev, "rpmb0 added\n");
+	return;
+
+err_class:
+	class_destroy(class);
+err_cdev:
+	cdev_del(&ufs_mtk_rpmb_cdev);
+err_region:
+	WRITE_ONCE(ufs_mtk_rpmb_hba, NULL);
+	unregister_chrdev_region(devt, 1);
+err:
+	dev_err(hba->dev, "%s: no rpmb0: %d\n", __func__, ret);
 }

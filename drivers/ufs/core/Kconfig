@@ -52,11 +52,14 @@ config SCSI_UFS_HWMON
 	  If unsure, say N.
 
 config SCSI_UFS_MTK_IOCTL
-	bool "MediaTek UFS RPMB ioctl"
+	bool "MediaTek UFS RPMB ioctl and /dev/rpmb0"
 	help
-	  The UFS_IOCTL_RPMB ioctl of the MediaTek 4.14 kernels: lists of RPMB
-	  frames, issued on a UFS LU block device, that go to the RPMB well
-	  known LU. The Microtrust TEE daemon of MediaTek phones
-	  (libteei_daemon_vfs) reaches the UFS RPMB through it.
+	  The UFS RPMB interfaces of the MediaTek 4.14 kernels that the
+	  Microtrust TEE of MediaTek phones uses: the UFS_IOCTL_RPMB ioctl,
+	  lists of RPMB frames, issued on a UFS LU block device, that go to the
+	  RPMB well known LU (the TEE daemon, libteei_daemon_vfs, reaches the
+	  RPMB through it), and /dev/rpmb0 with the RPMB_IOCTL_SOTER_* commands
+	  (the TEE and its Trusted Applications, the gatekeeper among them,
+	  reach the RPMB through it and tz_vfs).
 
 	  If unsure, say N.
