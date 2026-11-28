@@ -153,9 +153,9 @@ status = "okay";
 				regulator-allowed-modes = <0 2>;
 				regulator-always-on;
 			};
-			mt_pmic_vfp_ldo_reg: ldo1 {
+			mt_pmic_vmc_ldo_reg: ldo1 {
 				regulator-compatible = "LDO1";
-				regulator-name = "mt6360,ldo1";
+				regulator-name = "VMC";
 				regulator-min-microvolt = <1200000>;
 				regulator-max-microvolt = <3600000>;
 				regulator-allowed-modes = <0 2>;
@@ -167,9 +167,9 @@ status = "okay";
 				regulator-max-microvolt = <3600000>;
 				regulator-allowed-modes = <0 2>;
 			};
-			mt_pmic_vmc_ldo_reg: ldo3 {
+			mt_pmic_vfp_ldo_reg: ldo3 {
 				regulator-compatible = "LDO3";
-				regulator-name = "mt6360,ldo3";
+				regulator-name = "VFP";
 				regulator-min-microvolt = <1200000>;
 				regulator-max-microvolt = <3600000>;
 				regulator-allowed-modes = <0 2>;

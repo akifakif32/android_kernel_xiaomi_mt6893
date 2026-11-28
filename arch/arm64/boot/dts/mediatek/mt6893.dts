@@ -1283,8 +1283,8 @@
 	regulator-always-on;
 };
 
-/* MT6360 LDO1 ("VMC" in the stock DT) is always-on in the stock DT. */
-&mt_pmic_vfp_ldo_reg {
+/* MT6360 LDO1 (VMC) is always-on in the stock DT. */
+&mt_pmic_vmc_ldo_reg {
 	regulator-always-on;
 };
 
