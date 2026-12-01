@@ -328,3 +328,116 @@ void ssusb_otg_switch_exit(struct ssusb_mtk *ssusb)
 	cancel_work_sync(&otg_sx->dr_work);
 	usb_role_switch_unregister(otg_sx->role_sw);
 }
+
+/*
+ * dr_mode = "peripheral" with a role switch provider (extcon-mtk-usb on
+ * MediaTek phones). The port has no VBUS input (mediatek,force-vbus), so the
+ * controller never sees the host go away: D+ stays pulled up and the gadget
+ * stays configured after the cable is pulled. The 4.14 kernel stopped the
+ * device on VBUS_OFF (mtu3_dr_agate.c) and MediaTek's 6.12 mtu3 does the same
+ * for USB_ROLE_NONE. Only device and none are honoured here, a host role
+ * needs dr_mode = "otg".
+ */
+static void ssusb_dev_role_sw_work(struct work_struct *work)
+{
+	struct otg_switch_mtk *otg_sx =
+		container_of(work, struct otg_switch_mtk, dr_work);
+	struct ssusb_mtk *ssusb = otg_sx_to_ssusb(otg_sx);
+	struct mtu3 *mtu = ssusb->u3d;
+	bool on = otg_sx->desired_role == USB_ROLE_DEVICE;
+	unsigned long flags;
+
+	pm_runtime_get_sync(ssusb->dev);
+	/* keep the handler out while the lock is dropped for the callback */
+	disable_irq(mtu->irq);
+	spin_lock_irqsave(&mtu->lock, flags);
+
+	/* without a bound gadget mtu3_gadget_start() starts the device */
+	if (!mtu->gadget_driver || on == mtu->is_active)
+		goto out;
+
+	dev_info(ssusb->dev, "device role: %s\n", on ? "start" : "stop");
+	if (on) {
+		mtu3_start(mtu);
+	} else {
+		/*
+		 * Report the disconnect the link interrupt never saw while the
+		 * device is still powered, so that the endpoint queues the gadget
+		 * driver disables really stop. Disabled after mtu3_stop() powered
+		 * the device down, a queue stayed active and the next session got
+		 * no OUT data ("Rx 1 Active Now!", adb offline).
+		 */
+		if (mtu->connected) {
+			mtu->connected = 0;
+			mtu->g.speed = USB_SPEED_UNKNOWN;
+			mtu3_gadget_disconnect(mtu);
+			pm_runtime_put(mtu->dev);
+		}
+		mtu3_stop(mtu);
+	}
+out:
+	spin_unlock_irqrestore(&mtu->lock, flags);
+	enable_irq(mtu->irq);
+	pm_runtime_put(ssusb->dev);
+}
+
+static int ssusb_dev_role_sw_set(struct usb_role_switch *sw,
+				 enum usb_role role)
+{
+	struct ssusb_mtk *ssusb = usb_role_switch_get_drvdata(sw);
+	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
+
+	otg_sx->desired_role = role;
+	queue_work(system_freezable_wq, &otg_sx->dr_work);
+
+	return 0;
+}
+
+static enum usb_role ssusb_dev_role_sw_get(struct usb_role_switch *sw)
+{
+	struct ssusb_mtk *ssusb = usb_role_switch_get_drvdata(sw);
+
+	return ssusb->u3d->is_active ? USB_ROLE_DEVICE : USB_ROLE_NONE;
+}
+
+int ssusb_dev_role_sw_init(struct ssusb_mtk *ssusb)
+{
+	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
+	struct usb_role_switch_desc role_sx_desc = { 0 };
+	struct usb_role_switch *sw;
+
+	/* get_ssusb_rscs() reads usb-role-switch for dual-role mode only */
+	if (!of_property_read_bool(ssusb->dev->of_node, "usb-role-switch"))
+		return 0;
+
+	INIT_WORK(&otg_sx->dr_work, ssusb_dev_role_sw_work);
+	/* until the provider says otherwise, start at bind as before */
+	otg_sx->desired_role = USB_ROLE_DEVICE;
+
+	role_sx_desc.set = ssusb_dev_role_sw_set;
+	role_sx_desc.get = ssusb_dev_role_sw_get;
+	role_sx_desc.fwnode = dev_fwnode(ssusb->dev);
+	role_sx_desc.driver_data = ssusb;
+	role_sx_desc.allow_userspace_control = true;
+	sw = usb_role_switch_register(ssusb->dev, &role_sx_desc);
+	if (IS_ERR(sw)) {
+		/* the port keeps working, only without unplug detection */
+		dev_err(ssusb->dev, "device role switch: %ld\n", PTR_ERR(sw));
+		return PTR_ERR(sw);
+	}
+	otg_sx->role_sw = sw;
+
+	return 0;
+}
+
+void ssusb_dev_role_sw_exit(struct ssusb_mtk *ssusb)
+{
+	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
+
+	if (!otg_sx->role_sw)
+		return;
+
+	usb_role_switch_unregister(otg_sx->role_sw);
+	cancel_work_sync(&otg_sx->dr_work);
+	otg_sx->role_sw = NULL;
+}

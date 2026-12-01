@@ -397,6 +397,8 @@ static int mtu3_probe(struct platform_device *pdev)
 			dev_err(dev, "failed to initialize gadget\n");
 			goto comm_exit;
 		}
+		/* a failure only loses unplug detection, see there */
+		ssusb_dev_role_sw_init(ssusb);
 		break;
 	case USB_DR_MODE_HOST:
 		ret = ssusb_host_init(ssusb, node);
@@ -459,6 +461,7 @@ static void mtu3_remove(struct platform_device *pdev)
 
 	switch (ssusb->dr_mode) {
 	case USB_DR_MODE_PERIPHERAL:
+		ssusb_dev_role_sw_exit(ssusb);
 		ssusb_gadget_exit(ssusb);
 		break;
 	case USB_DR_MODE_HOST:

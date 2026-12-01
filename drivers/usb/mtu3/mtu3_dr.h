@@ -97,6 +97,8 @@ void ssusb_mode_switch(struct ssusb_mtk *ssusb, int to_host);
 int ssusb_set_vbus(struct otg_switch_mtk *otg_sx, int is_on);
 void ssusb_set_force_mode(struct ssusb_mtk *ssusb,
 			  enum mtu3_dr_force_mode mode);
+int ssusb_dev_role_sw_init(struct ssusb_mtk *ssusb);
+void ssusb_dev_role_sw_exit(struct ssusb_mtk *ssusb);
 
 #else
 
@@ -118,6 +120,14 @@ static inline int ssusb_set_vbus(struct otg_switch_mtk *otg_sx, int is_on)
 
 static inline void
 ssusb_set_force_mode(struct ssusb_mtk *ssusb, enum mtu3_dr_force_mode mode)
+{}
+
+static inline int ssusb_dev_role_sw_init(struct ssusb_mtk *ssusb)
+{
+	return 0;
+}
+
+static inline void ssusb_dev_role_sw_exit(struct ssusb_mtk *ssusb)
 {}
 
 #endif

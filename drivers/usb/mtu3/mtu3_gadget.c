@@ -548,7 +548,10 @@ static int mtu3_gadget_start(struct usb_gadget *gadget,
 	mtu->softconnect = 0;
 	mtu->gadget_driver = driver;
 
-	if (mtu->ssusb->dr_mode == USB_DR_MODE_PERIPHERAL)
+	/* with a role switch only while a host is attached, see mtu3_dr.c */
+	if (mtu->ssusb->dr_mode == USB_DR_MODE_PERIPHERAL &&
+	    (!mtu->ssusb->otg_switch.role_sw ||
+	     mtu->ssusb->otg_switch.desired_role == USB_ROLE_DEVICE))
 		mtu3_start(mtu);
 
 	spin_unlock_irqrestore(&mtu->lock, flags);
