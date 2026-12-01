@@ -197,7 +197,8 @@ status = "okay";
 		interrupt-parent = <&subpmic_mtk>;
 		interrupts = <64 0>;
 		interrupt-names = "usbid_evt";
-		charger = <&mt6360_chg>;
+		/* charger type for CONFIG_USB_PD_WAIT_BC12, from xmusb350 */
+		charger = <&mt_charger>;
 		pd-data {
 			pd,vid = <0x29cf>;
 			pd,pid = <0x6360>;
