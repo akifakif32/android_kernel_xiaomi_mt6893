@@ -264,7 +264,12 @@ status = "okay";
 			/* With DP Source capability */
 			// attempt-enter-dp-mode;
 			// attempt-discover-cable;
-			// attempt-discover-id;
+			/*
+			 * batterysecret verifies Xiaomi adapters by the VID in their
+			 * Discover Identity reply before fast charging. As a PD 3.0
+			 * sink the port may send Discover Identity itself.
+			 */
+			attempt-discover-id;
 			// attempt-discover-svids;
 
 			/* 0: disable, 1: prefer-snk, 2: prefer-src */
