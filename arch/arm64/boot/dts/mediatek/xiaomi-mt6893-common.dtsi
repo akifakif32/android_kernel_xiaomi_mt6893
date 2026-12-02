@@ -909,6 +909,8 @@ USB SWITCH GPIO end */
 		cirrus,boost-cap-microfarad = <15>;
 		cirrus,asp-sdout-hiz = <1>;
 		cirrus,tuning-has-prefix;
+		/* 4.14: "RCV" prefix through the machine driver codec_conf */
+		sound-name-prefix = "RCV";
 		pinctrl-names = "rcv_gpio_hight", "rcv_gpio_low";
 		pinctrl-0 = <&rcv_gpio_hight>;
 		pinctrl-1 = <&rcv_gpio_low>;
@@ -916,6 +918,21 @@ USB SWITCH GPIO end */
 			cirrus,gpio-src-select = <0x4>;
 			cirrus,gpio-output-enable;
 		};
+	};
+};
+
+/*
+ * The 6.12 machine driver takes the speaker amplifiers from this node as
+ * the codecs of the I2S3 (playback) and I2S0 (echo reference) links. 4.14
+ * named them in the machine driver (speaker_amp.7-0040/7-0042 on
+ * mtk_spk_i2s_out/mtk_spk_i2s_in). The references stay inside this
+ * overlay: LK gives the labelled amplifier nodes the dtbo's phandles.
+ */
+&sound {
+	mediatek,spk-i2s = <3 0>;
+
+	mediatek,speaker-codec {
+		sound-dai = <&cs35l41_bottom>, <&cs35l41_top>;
 	};
 };
 /* Audio End */
