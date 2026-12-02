@@ -1453,7 +1453,7 @@ cpus {
 		masp@1000a000 {
 			compatible = "mediatek,masp";
 			reg = <0 0x1000a000 0 0x1000>;
-			interrupts = <GIC_SPI 230 IRQ_TYPE_LEVEL_HIGH>;
+			interrupts = <GIC_SPI 230 IRQ_TYPE_LEVEL_HIGH 0>;
 		};
 
 		security_ao@1001a000 {
@@ -1685,7 +1685,8 @@ cpus {
 				<0 0x10027f00 0 0x00008c>,
 				<0 0x10029000 0 0x000100>;
 			reg-names = "pmif", "pmifmpu", "spmimst";
-			interrupts = <GIC_SPI 221 IRQ_TYPE_LEVEL_HIGH>;
+			/* the GIC here takes 4 cells; with 3, "pmif_irq" did not resolve (-ENXIO) */
+			interrupts = <GIC_SPI 221 IRQ_TYPE_LEVEL_HIGH 0>;
 			interrupt-names = "pmif_irq";
 			irq-event-en = <0x0 0x0 0x00300000 0x00000100 0x0>;
 			clocks = <&infracfg_ao_clk CLK_IFRAO_PMIC_AP>,
@@ -1796,10 +1797,16 @@ cpus {
 			compatible = "mediatek,gpio_usage_mapping";
 		};
 
+		/*
+		 * The dtbo fills these with 4.14 EINT specs (interrupts = <eint type>),
+		 * which are pio interrupts. Under /soc they inherited the 4-cell GIC.
+		 */
 		md1_sim1_hot_plug_eint: MD1-SIM1-HOT-PLUG-EINT {
+			interrupt-parent = <&pio>;
 		};
 
 		md1_sim2_hot_plug_eint: MD1-SIM2-HOT-PLUG-EINT {
+			interrupt-parent = <&pio>;
 		};
 
 		cqdma-controller@10212000 {
@@ -4358,7 +4365,7 @@ cpus {
         dip_b0@15821000 {
             compatible = "mediatek,dip2";
             reg = <0 0x15821000 0 0xc000>;
-            interrupts = <GIC_SPI 351 IRQ_TYPE_LEVEL_HIGH>;
+            interrupts = <GIC_SPI 351 IRQ_TYPE_LEVEL_HIGH 0>;
         };
 
         dip_b1@15822000 {
