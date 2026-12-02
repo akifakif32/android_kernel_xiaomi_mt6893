@@ -922,7 +922,7 @@ USB SWITCH GPIO end */
 
 
 
-#include "mediatek/cust_mt6893_touch.dtsi"
+#include "cust_mt6893_touch.dtsi"
 /*GAMEKEY start*/
 &gamekey {
     status = "ok";
@@ -1008,5 +1008,5 @@ USB SWITCH GPIO end */
 };
 //NFC end 
 
-#include <k6893v1_64/cust.dtsi>
+#include "k6893v1_64/cust.dtsi"
 /*End of this file, DO NOT ADD ANYTHING HERE*/

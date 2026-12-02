@@ -11,7 +11,7 @@
  GNU General Public License for more details.
  */
 
-#include "mediatek/agate-mt6893.dtsi"
+#include "agate-mt6893.dtsi"
 
 / {
         model = "AGATE";

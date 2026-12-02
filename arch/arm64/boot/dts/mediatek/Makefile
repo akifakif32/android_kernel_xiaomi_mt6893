@@ -8,6 +8,9 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6797-evb.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6797-x20-dev.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893.dtb
 DTC_FLAGS_mt6893 := -@
+# Xiaomi agate board overlay (dtbo_a), from the 4.14 agate dtbo sources
+dtb-$(CONFIG_ARCH_MEDIATEK) += agate.dtbo
+DTC_FLAGS_agate := -@
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt7622-rfb1.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt7622-bananapi-bpi-r64.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt7981b-cudy-wr3000-v1.dtb
