@@ -124,12 +124,22 @@
 		soc-limit-threshold = <15>;
 	};
 
+	/*
+	 * VBAT throttling as on 4.14 (POWER_INT0/1/2_VOLT 3400/3250/3100 mV of
+	 * mt6893 mtk_pmic.h): level 1 below 3.25 V until back over 3.4 V, level 2
+	 * below 3.1 V until back over 3.25 V; the PMIC's third level (2.9 V) stays
+	 * at throttle level 2, the highest 4.14 and cpu-power-throttling have.
+	 * With vbat and lvsys both off the 6.12 driver refused to probe. No power
+	 * off at 1%: 4.14 had none here, the gauge decides.
+	 */
 	low_battery_throttling {
 		compatible = "mediatek,low_battery_throttling";
-		thd-volts-l = <3250 3100 2900>;
-		thd-volts-h = <3400 3250 3100>;
+		vbat-thd-enable = <1>;
 		lvsys-thd-enable = <0>;
-		vbat-thd-enable = <0>;
+		bat0-thd-volts-l = <3250 3100 2900>;
+		bat0-thd-volts-h = <3400 3250 3100>;
+		throttle-level = <0 1 2 2>;
+		pt-shutdown-enable = <0>;
 	};
 
 	cpu_power_throttling: cpu-power-throttling {
