@@ -31,6 +31,14 @@
 		compatible = "mediatek,mt-cpufreq";
 		nvmem-cells = <&efuse_segment &efuse_fabinfo2>;
 		nvmem-cell-names = "efuse_segment_cell", "efuse_fabinfo2_cell";
+		/*
+		 * The 6.12 cpufreq_v2 mt6893 platform gives up without these
+		 * (mt_cpufreq_regulator_map); 4.14 looked the bucks up by name.
+		 */
+		6_vbuck1-supply = <&mt6315_6_vbuck1>;
+		7_vbuck3-supply = <&mt6315_7_vbuck3>;
+		vsram_proc1-supply = <&mt6359p_vsram_proc1_reg>;
+		vsram_proc2-supply = <&mt6359p_vsram_proc2_reg>;
 	};
 
 	eem_fsm: eem-fsm@11278000 {
