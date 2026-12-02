@@ -8520,6 +8520,8 @@ cpus {
 		clock-names = "main", "dma";
 		clock-div = <1>;
 		mediatek,control-rs-stop;
+		/* no AP DMA channel, as in the 4.14 DT */
+		mediatek,fifo_only;
 	};
 
 	i2c11: i2c11@1101a000 {
@@ -8546,6 +8548,8 @@ cpus {
 		clock-names = "main", "dma";
 		clock-div = <1>;
 		mediatek,control-rs-stop;
+		/* no AP DMA channel, as in the 4.14 DT */
+		mediatek,fifo_only;
 	};
 
 	i2c13: i2c13@11007000 {
@@ -8558,6 +8562,8 @@ cpus {
 		clock-names = "main", "dma";
 		clock-div = <1>;
 		mediatek,control-rs-stop;
+		/* no AP DMA channel, as in the 4.14 DT */
+		mediatek,fifo_only;
 	};
 };
 
