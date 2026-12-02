@@ -342,7 +342,15 @@
 		bootmode = <&chosen>;
 	};
 
+	/*
+	 * Copies of the /soc device MPU nodes of mt6893.dtsi (MTK sample). The
+	 * same "<addr>.<name>" platform device name made the second
+	 * registration fail with a sysfs duplicate warning; the drivers bind to
+	 * the /soc nodes. Kept, disabled, for anything that looks them up by
+	 * their root path.
+	 */
 	device_mpu_low@1021a000 {
+		status = "disabled";
 		compatible = "mediatek,device_mpu_low";
 		reg = <0 0x1021a000 0 0x1000>;
 		prot-base = <0x0 0x40000000>;
@@ -352,6 +360,7 @@
 	};
 
 	device_mpu_sub@1021b000 {
+		status = "disabled";
 		compatible = "mediatek,device_mpu_sub";
 		reg = <0 0x1021b000 0 0x1000>;
 		prot-base = <0x0 0x40000000>;
@@ -360,6 +369,7 @@
 		interrupts = <GIC_SPI 250 IRQ_TYPE_LEVEL_HIGH>;
 	};
 	device_mpu_acp@1030d000 {
+		status = "disabled";
  		compatible = "mediatek,device_mpu_acp";
  		reg = <0 0x1030d000 0 0x1000>;
  		prot-base = <0x0 0x40000000>;
@@ -1240,7 +1250,9 @@
 		compatible = "mediatek,radio_md_cfg";
 	};
 
+	/* LK placeholder only: the keypad device is /soc/kp (sysfs name clash) */
 	kp@10010000 {
+		status = "disabled";
 		compatible = "mediatek,kp";
 		reg = <0 0x10010000 0 0x1000>;
 	};
