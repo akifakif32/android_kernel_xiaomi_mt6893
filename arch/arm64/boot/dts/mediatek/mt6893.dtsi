@@ -2329,9 +2329,12 @@ cpus {
 					<3 0x180000 0x0>, /* logger */
 					<4 0x19000 0x0>, /* audio */
 					<5 0xa000 0x0>, /* vow bargein */
+					<7 0x19000 0x0>, /* ultrasound (4.14 size) */
 					<8 0x10000 0x0>, /* sensor supper*/
 					<9 0x1000 0x0>, /* sensor list */
-					<10 0x2000 0x0>; /* sensor debug */
+					<10 0x2000 0x0>, /* sensor debug */
+					/* Elliptic engine debug segment (Xiaomi 11T, 4.14 size) */
+					<30 0x8000 0x0>;
 
                         memorydump =
                         <0x180000>, /* l2tcm */
