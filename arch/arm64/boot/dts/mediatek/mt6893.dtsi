@@ -2993,12 +2993,6 @@ cpus {
 			pinctrl-19 = <&aud_gpio_i2s3_on>;
 		};
 
-		snd_scp_ultra: snd_scp_ultra {
-			compatible = "mediatek,snd_scp_ultra";
-			scp_ultra_dl_memif_id = <0x7>;
-			scp_ultra_ul_memif_id = <0xf>;
-		};
-
 		audio_sram@11212000 {
 			compatible = "mediatek,audio_sram";
 			reg = <0 0x11212000 0 0x18000>;
@@ -8134,6 +8128,19 @@ cpus {
 		mediatek,snd_audio_dsp = <&snd_audio_dsp>;
 		mediatek,headset-codec = <&accdet>;
 		mediatek,platform = <&afe>;
+	};
+
+	/*
+	 * SCP ultrasound platform of the Elliptic proximity (4.14 node, memif 7
+	 * and 15). The 6.12 driver matches "mediatek,snd-scp-ultra" and reads
+	 * the dashed properties; the machine driver finds the component by the
+	 * device name "snd_scp_ultra", so the node sits at the root like sound
+	 * (under soc it is "soc:snd_scp_ultra" and the card never binds).
+	 */
+	snd_scp_ultra: snd_scp_ultra {
+		compatible = "mediatek,snd-scp-ultra";
+		scp-ultra-dl-memif-id = <0x7>;
+		scp-ultra-ul-memif-id = <0xf>;
 	};
 
 	/* feature : $enable $dl_mem $ul_mem $ref_mem $size */
