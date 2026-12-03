@@ -2249,6 +2249,13 @@ cpus {
 
                         core-0 = "enable";
                         scp-sram-size = <0x00180000>;
+                        /*
+                         * The 4.14 names, which the stock LK reads (platform/mt6893/
+                         * mt_scp.c): without scp_sramSize it does not load the SCP image
+                         * and sets this node disabled ("DISABLE SCP" in its log).
+                         */
+                        core_0 = "enable";
+                        scp_sramSize = <0x00180000>;
                         core-nums = <2>;	/* core number */
                         twohart = <0>;		/* two hart arch */
                         mbox-count = <5>;
