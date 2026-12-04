@@ -360,6 +360,14 @@
 		};
 	};
 
+/*
+ * capacity-dmips-mhz is per MHz: arch_topology multiplies it by each cluster's
+ * max frequency (2.0/2.6/3.0 GHz) and scales the largest to 1024. The imported
+ * 227/876/1024 were the MT6893 capacities at max frequency (Upower table), which
+ * gave cpu_scale 151/759/1024 and 'capacity err' from the MTK sugov_ext check.
+ * 4.14 set cpu_scale straight from the Upower table (kernel/sched/energy_plus.c
+ * update_cpu_capacity): 227/876/1024. 341/1011/1024 give the same values here.
+ */
 cpus {
 		#address-cells = <1>;
 		#size-cells = <0>;
@@ -372,7 +380,7 @@ cpus {
 			clock-frequency = <2000000000>;
 			operating-points-v2 = <&cluster0_opp>;
 			dynamic-power-coefficient = <85>;
-			capacity-dmips-mhz = <227>;
+			capacity-dmips-mhz = <341>;
 			cpu-idle-states = <&cpuoff_l &clusteroff_l
 						&mcusysoff &s2idle>;
 		};
@@ -385,7 +393,7 @@ cpus {
 			clock-frequency = <2000000000>;
 			operating-points-v2 = <&cluster0_opp>;
 			dynamic-power-coefficient = <85>;
-			capacity-dmips-mhz = <227>;
+			capacity-dmips-mhz = <341>;
 			cpu-idle-states = <&cpuoff_l &clusteroff_l
 						&mcusysoff &s2idle>;
 		};
@@ -398,7 +406,7 @@ cpus {
 			clock-frequency = <2000000000>;
 			operating-points-v2 = <&cluster0_opp>;
 			dynamic-power-coefficient = <85>;
-			capacity-dmips-mhz = <227>;
+			capacity-dmips-mhz = <341>;
 			cpu-idle-states = <&cpuoff_l &clusteroff_l
 						&mcusysoff &s2idle>;
 		};
@@ -411,7 +419,7 @@ cpus {
 			clock-frequency = <2000000000>;
 			operating-points-v2 = <&cluster0_opp>;
 			dynamic-power-coefficient = <85>;
-			capacity-dmips-mhz = <227>;
+			capacity-dmips-mhz = <341>;
 			cpu-idle-states = <&cpuoff_l &clusteroff_l
 						&mcusysoff &s2idle>;
 		};
@@ -424,7 +432,7 @@ cpus {
 			clock-frequency = <2600000000>;
 			operating-points-v2 = <&cluster1_opp>;
 			dynamic-power-coefficient = <275>;
-			capacity-dmips-mhz = <876>;
+			capacity-dmips-mhz = <1011>;
 			cpu-idle-states = <&cpuoff_b &clusteroff_b
 						&mcusysoff &s2idle>;
 		};
@@ -437,7 +445,7 @@ cpus {
 			clock-frequency = <2600000000>;
 			operating-points-v2 = <&cluster1_opp>;
 			dynamic-power-coefficient = <275>;
-			capacity-dmips-mhz = <876>;
+			capacity-dmips-mhz = <1011>;
 			cpu-idle-states = <&cpuoff_b &clusteroff_b
 						&mcusysoff &s2idle>;
 		};
@@ -450,7 +458,7 @@ cpus {
 			clock-frequency = <2600000000>;
 			operating-points-v2 = <&cluster1_opp>;
 			dynamic-power-coefficient = <275>;
-			capacity-dmips-mhz = <876>;
+			capacity-dmips-mhz = <1011>;
 			cpu-idle-states = <&cpuoff_b &clusteroff_b
 						&mcusysoff &s2idle>;
 		};
