@@ -739,3 +739,12 @@ this file is only for attribution of ares
 	};
 };
 
+
+/*
+ * The agate SSPM firmware is the 4.14 one (QoS 2.0, stock dtb: "mediatek,qos-2.0" with
+ * only the 0x11bb00 SRAM). It has no QoS share SRAM, so tell mtk_qos to use the
+ * legacy v1 layout instead of failing on the missing second reg.
+ */
+&qos {
+	legacy-support-v1;
+};
