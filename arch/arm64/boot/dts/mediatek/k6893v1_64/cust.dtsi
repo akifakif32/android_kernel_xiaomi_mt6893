@@ -518,12 +518,16 @@
 	status = "okay";
 };
 
+/*
+ * 6.12: VCAMIO is the MT6359P regulator child; the root-level 4.14 node
+ * mt_pmic_vcamio_ldo_reg has no driver, kd_camera_hw1 waited on it forever.
+ */
 &kd_camera_hw1 {
-	vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamio_sub-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamio_main2-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamaf-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamaf_main2-supply = <&mt_pmic_vcamio_ldo_reg>;
+	vcamio-supply = <&mt6359p_vcamio_reg>;
+	vcamio_sub-supply = <&mt6359p_vcamio_reg>;
+	vcamio_main2-supply = <&mt6359p_vcamio_reg>;
+	vcamaf-supply = <&mt6359p_vcamio_reg>;
+	vcamaf_main2-supply = <&mt6359p_vcamio_reg>;
 	status = "okay";
 };
 

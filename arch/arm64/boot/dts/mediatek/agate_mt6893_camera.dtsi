@@ -451,10 +451,15 @@
 	};
 };
 &kd_camera_hw1 {
-	cam0_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	cam1_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	cam2_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	cam3_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
+	/*
+	 * 4.14 took VCAMIO from the root-level mt_pmic_vcamio_ldo_reg node its MT6359
+	 * driver found by name; on 6.12 that node has no driver (kd_camera_hw1 waited on
+	 * /ldo_vcamio) and VCAMIO is the regulators child of the MT6359P PMIC.
+	 */
+	cam0_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam1_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam2_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam3_vcamio-supply = <&mt6359p_vcamio_reg>;
 
 	cam2_vcamd-supply = <&wl2866d1_dvdd1>;
 	cam2_vcama-supply = <&wl2866d1_avdd1>;
