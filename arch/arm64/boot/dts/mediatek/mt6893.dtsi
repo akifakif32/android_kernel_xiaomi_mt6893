@@ -791,6 +791,16 @@ cpus {
 		memory-region = <&ssheap_cma_mem>;
 	};
 
+	/*
+	 * /dev/drm_wv: the Widevine L1 client of the TEE gets the secure handle of
+	 * a secure dma-buf through it. The MTK 6.12 dts of mt6765, mt6768, mt6833
+	 * and mt6853 have this node; the mt6893 one lacked it.
+	 */
+	drm_wv: drm_wv {
+		compatible = "mediatek,drm_wv";
+		status = "okay";
+	};
+
 	timer: timer {
 		compatible = "arm,armv8-timer";
 		interrupt-parent = <&gic>;
