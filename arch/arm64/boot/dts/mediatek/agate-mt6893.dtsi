@@ -748,3 +748,34 @@ this file is only for attribution of ares
 &qos {
 	legacy-support-v1;
 };
+
+/*
+ * Secure video path on GenieZone MTEE, as in 4.14 (CONFIG_MTK_SEC_VIDEO_PATH_SUPPORT and
+ * CONFIG_MTK_SVP_ON_MTEE_SUPPORT; the agate GZ firmware registered MTEE_SVP and MTEE_WFD).
+ * The 6.12 trusted memory driver looks these nodes up by name, as in the MTK board dts
+ * files; without them it skips the SVP and WFD regions. The board also enables the
+ * matching dma-buf heaps (mtk_svp_region, mtk_wfd_region), which mt6893.dtsi leaves
+ * disabled. The SVP region is the 4.14 size: 384 MB plus the 128 MB PROT region fill the
+ * 512 MB SSMR CMA area (the 6.12 mt6893.dtsi has 256 MB, about 20 4K frames).
+ */
+&mtee_svp {
+	MTEE {
+		compatible = "mediatek,mtk_svp_on_mtee_support";
+	};
+
+	SecureVideoPath {
+		compatible = "mediatek,mtk_sec_video_path_support";
+	};
+};
+
+&memory_ssmr_features {
+	svp-region-based-size = <0 0x18000000>;
+};
+
+&mtkheap_region_svp {
+	status = "okay";
+};
+
+&mtkheap_region_wfd {
+	status = "okay";
+};
