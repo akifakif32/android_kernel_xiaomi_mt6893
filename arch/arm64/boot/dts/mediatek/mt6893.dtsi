@@ -5125,6 +5125,13 @@ cpus {
 		jpgenc@17030000 {
 			compatible = "mediatek,mtk-jpgenc";
 			reg = <0 0x17030000 0 0x10000>;
+			/*
+			 * The encoder's write pointer is a byte address, as on
+			 * mt6877/mt6853 (support-34bits = <0>); without the property
+			 * the driver assumed a 4-byte unit and reported nearly the
+			 * whole buffer as the JPEG size.
+			 */
+			support-34bits = <0>;
 			interrupts = <GIC_SPI 309 IRQ_TYPE_LEVEL_HIGH 0>;
 			clocks = <&venc_gcon_clk CLK_VEN1_CKE2_JPGENC>;
 			clock-names = "jpgenc";
