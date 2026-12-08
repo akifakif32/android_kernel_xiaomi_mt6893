@@ -352,6 +352,22 @@ static void ssusb_dev_role_sw_work(struct work_struct *work)
 	disable_irq(mtu->irq);
 	spin_lock_irqsave(&mtu->lock, flags);
 
+	/*
+	 * The link interrupt never sees the cable go away (force-vbus), so
+	 * mtu->connected is only cleared by the stop below. When that stop is
+	 * skipped because the gadget is unbound or already stopped (adbd
+	 * reopened its FunctionFS just before the cable was pulled and the
+	 * UDC was unbound), the stale flag made ssusb_gadget_suspend() return
+	 * -EBUSY and blocked system suspend until the next plug. The gadget
+	 * driver got its disconnect when it was unbound or stopped, so only
+	 * drop the flag and the runtime PM reference the link took.
+	 */
+	if (!on && mtu->connected && (!mtu->gadget_driver || !mtu->is_active)) {
+		mtu->connected = 0;
+		mtu->g.speed = USB_SPEED_UNKNOWN;
+		pm_runtime_put(mtu->dev);
+	}
+
 	/* without a bound gadget mtu3_gadget_start() starts the device */
 	if (!mtu->gadget_driver || on == mtu->is_active)
 		goto out;
