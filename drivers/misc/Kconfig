@@ -656,4 +656,14 @@ config AGATE_RAM_CONSOLE
 	  bootloader" ends in a normal boot. The vendor kernel clears this
 	  area at boot; this does the same without the vendor AEE code.
 
+config AGATE_CPUINFO
+	bool "Hardware line in /proc/cpuinfo, as on the 4.14 kernel"
+	depends on ARM64 && OF && ANDROID_VENDOR_HOOKS
+	help
+	  The 4.14 kernel of the Xiaomi 11T printed the device tree model as
+	  a "Hardware" line at the end of /proc/cpuinfo, from a MediaTek
+	  change to arch/arm64, for applications that name the SoC from it
+	  (CPU-Z). Print the same line from the android_rvh_cpuinfo_c_show
+	  vendor hook.
+
 endmenu

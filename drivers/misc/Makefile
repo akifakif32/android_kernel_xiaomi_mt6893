@@ -75,3 +75,4 @@ obj-y				+= keba/
 obj-$(CONFIG_UID_SYS_STATS)	+= uid_sys_stats.o
 obj-$(CONFIG_PKVM_SMC_FILTER)  += pkvm-smc/
 obj-$(CONFIG_AGATE_RAM_CONSOLE)	+= agate-ram-console.o
+obj-$(CONFIG_AGATE_CPUINFO)	+= agate-cpuinfo.o
