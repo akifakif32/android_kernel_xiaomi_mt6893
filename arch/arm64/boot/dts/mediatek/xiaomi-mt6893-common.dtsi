@@ -14,6 +14,7 @@
  */
 /dts-v1/;
 /plugin/;
+#include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/spmi/spmi.h>
@@ -1004,8 +1005,11 @@ USB SWITCH GPIO end */
 //ST NFC for Mediateckstart
 &i2c6 {
     st21nfc@08 {
-      compatible = "mediatek,nfc";
+      /* 6.12 ST21NFC driver binding (4.14: "mediatek,nfc" with gpio-irq-std/gpio-rst-std) */
+      compatible = "st,st21nfc";
       reg = <0x08>;
+      irq-gpios = <&pio 11 GPIO_ACTIVE_HIGH>;
+      reset-gpios = <&pio 10 GPIO_ACTIVE_HIGH>;
       gpio-irq = <11>;
       gpio-irq-std = <&pio 11 0x00>;
       interrupt-parent = <&pio>;
