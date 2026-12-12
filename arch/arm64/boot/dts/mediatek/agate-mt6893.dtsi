@@ -353,7 +353,7 @@ this file is only for attribution of ares
 &i2c9 {
 	clock-frequency = <400000>;
 	/* after p0.1 lot1 */
-	bq27z561_i2c9@55 {
+	bq27z561_i2c9: bq27z561_i2c9@55 {
 		compatible = "ti,bq27z561_i2c9";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
@@ -943,4 +943,9 @@ this file is only for attribution of ares
  */
 &wifi {
 	flavor-bin = "a";
+};
+
+/* The charger manager takes the battery data from the BQ27Z561 fuel gauge */
+&pdc {
+	gauge = <&bq27z561_i2c9>;
 };

@@ -235,7 +235,7 @@
 
 	pdc: pdc {
 		compatible = "mediatek,charger,pd";
-		gauge = <&bq27z561_i2c9>;
+		gauge = <&mtk_gauge>;
 
 		min_charger_voltage = <4600000>;
 		pd_vbus_low_bound = <5000000>;
@@ -1212,9 +1212,4 @@
 &i2c9 {
 	ch-offset-i2c = <0x100>;
 	ch-offset-scp = <0x200>;
-
-	/* The stock dtbo fills in this node; the charger manager needs its phandle. */
-	bq27z561_i2c9: bq27z561_i2c9@55 {
-		reg = <0x55>;
-	};
 };
