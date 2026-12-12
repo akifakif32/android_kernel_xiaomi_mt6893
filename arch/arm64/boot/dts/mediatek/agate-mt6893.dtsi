@@ -724,6 +724,9 @@ this file is only for attribution of ares
 		//Set rising edge trigging and make sure the interrupt is not reenabled after the hardirq handler finished.
 		mi,esd-err-irq-gpio = <&pio 132 0x2002>;
 		pinctrl-names = "default";
+		/* The stock panel driver powered the panel by writing PMIC registers */
+		vddi-supply = <&mt6359p_vm18_reg>;
+		vci-supply = <&mt6359p_vibr_reg>;
 		port {
 			panel_in: endpoint {
 				remote-endpoint = <&dsi_out>;
