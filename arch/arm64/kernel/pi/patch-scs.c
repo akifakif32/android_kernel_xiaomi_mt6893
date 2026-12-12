@@ -138,6 +138,7 @@ static int scs_handle_fde_frame(const struct eh_frame *frame,
 {
 	int size = frame->size - offsetof(struct eh_frame, opcodes) + 4;
 	u64 loc = (u64)offset_to_ptr(&frame->initial_loc);
+	const u64 start = loc;
 	const u8 *opcode = frame->opcodes;
 
 	if (fde_has_augmentation_data) {
@@ -196,7 +197,15 @@ static int scs_handle_fde_frame(const struct eh_frame *frame,
 			break;
 
 		case DW_CFA_negate_ra_state:
-			if (!dry_run)
+			/*
+			 * The PAC instruction precedes the opcode, so it lives at
+			 * loc - 4, which is never before the start of the frame.
+			 * An opcode at offset 0 (seen in modules built by clang 20)
+			 * would make this read the word in front of the function,
+			 * which faults when the function opens a page aligned
+			 * module allocation.
+			 */
+			if (!dry_run && loc > start)
 				scs_patch_loc(loc - 4);
 			break;
 
