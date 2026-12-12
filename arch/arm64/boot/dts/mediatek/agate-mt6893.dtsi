@@ -949,3 +949,11 @@ this file is only for attribution of ares
 &pdc {
 	gauge = <&bq27z561_i2c9>;
 };
+
+/*
+ * The charger type comes from xmusb350 through the Xiaomi charger supply;
+ * the MT6360 does no BC1.2 on this phone.
+ */
+&extcon_usb {
+	charger = <&mt_charger>;
+};

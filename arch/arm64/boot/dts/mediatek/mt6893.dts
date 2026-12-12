@@ -775,11 +775,7 @@
 		vbus-supply = <&otg_vbus>;
 		vbus-voltage = <5000000>;
 		vbus-current = <1800000>;
-		/*
-		 * The charger type comes from xmusb350 through the Xiaomi charger
-		 * supply; the MT6360 does no BC1.2 on this phone.
-		 */
-		charger = <&mt_charger>;
+		charger = <&mt6360_chg>;
 		tcpc = "type_c_port0";
 		mediatek,bypss-typec-sink = <1>;
 		port {
