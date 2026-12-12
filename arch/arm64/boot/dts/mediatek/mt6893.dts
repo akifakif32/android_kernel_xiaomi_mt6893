@@ -1231,15 +1231,3 @@
 		reg = <0x55>;
 	};
 };
-
-
-/*
- * Wi-Fi firmware flavor. The stock firmware of the Xiaomi 11T is the "a"
- * flavor (soc3_0_*_1a_1*.bin, nothing else in the firmware paths), which the
- * stock 4.14 Wi-Fi driver loaded. The 6.12 gen4m driver reads the flavor from
- * its own node ("flavor-bin"), and mt6893.dtsi sets it only for Bluetooth;
- * MTK sets it on both nodes for mt6895.
- */
-&wifi {
-	flavor-bin = "a";
-};
