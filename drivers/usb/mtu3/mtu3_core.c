@@ -93,6 +93,28 @@ static inline void mtu3_hs_softconn_set(struct mtu3 *mtu, bool enable)
 }
 
 /* only port0 of U2/U3 supports device mode */
+/*
+ * mediatek,force-vbus: the board brings neither VBUS nor ID to the PHY and the
+ * role comes from a role switch provider (Type-C), so the forced VBUS in
+ * U3D_MISC_CTRL is all the MAC can see.
+ */
+static bool mtu3_force_vbus(struct mtu3 *mtu)
+{
+	return of_property_read_bool(mtu->dev->of_node, "mediatek,force-vbus");
+}
+
+/*
+ * With OTG_SEL the OTG logic owns port0 and takes VBUS from the PHY. Without
+ * VBUS at the PHY the device never saw it valid (DEVCTL VBUS level below
+ * A-valid) and never enumerated: dr_mode = "otg" left USB dead. The forced
+ * VBUS reaches the MAC only with OTG_SEL clear, as in peripheral mode, and the
+ * role switch selects the port with HOST_SEL as in host-only mode.
+ */
+static bool mtu3_otg_sel(struct mtu3 *mtu)
+{
+	return mtu->ssusb->dr_mode == USB_DR_MODE_OTG && !mtu3_force_vbus(mtu);
+}
+
 static int mtu3_device_enable(struct mtu3 *mtu)
 {
 	void __iomem *ibase = mtu->ippc_base;
@@ -110,7 +132,7 @@ static int mtu3_device_enable(struct mtu3 *mtu)
 		(SSUSB_U2_PORT_DIS | SSUSB_U2_PORT_PDN |
 		SSUSB_U2_PORT_HOST_SEL));
 
-	if (mtu->ssusb->dr_mode == USB_DR_MODE_OTG) {
+	if (mtu3_otg_sel(mtu)) {
 		mtu3_setbits(ibase, SSUSB_U2_CTRL(0), SSUSB_U2_PORT_OTG_SEL);
 		if (mtu->u3_capable)
 			mtu3_setbits(ibase, SSUSB_U3_CTRL(0),
@@ -131,7 +153,7 @@ static void mtu3_device_disable(struct mtu3 *mtu)
 	mtu3_setbits(ibase, SSUSB_U2_CTRL(0),
 		SSUSB_U2_PORT_DIS | SSUSB_U2_PORT_PDN);
 
-	if (mtu->ssusb->dr_mode == USB_DR_MODE_OTG) {
+	if (mtu3_otg_sel(mtu)) {
 		mtu3_clrbits(ibase, SSUSB_U2_CTRL(0), SSUSB_U2_PORT_OTG_SEL);
 		if (mtu->u3_capable)
 			mtu3_clrbits(ibase, SSUSB_U3_CTRL(0),
@@ -662,7 +684,7 @@ static void mtu3_regs_init(struct mtu3 *mtu)
 	/* vbus detected by HW */
 	mtu3_clrbits(mbase, U3D_MISC_CTRL, VBUS_FRC_EN | VBUS_ON);
 	/* no Type-C/charger driver reports VBUS yet: honour the MediaTek DT hint */
-	if (of_property_read_bool(mtu->dev->of_node, "mediatek,force-vbus"))
+	if (mtu3_force_vbus(mtu))
 		mtu3_setbits(mbase, U3D_MISC_CTRL, VBUS_FRC_EN | VBUS_ON);
 	/* use new QMU format when HW version >= 0x1003 */
 	if (mtu->gen2cp)
