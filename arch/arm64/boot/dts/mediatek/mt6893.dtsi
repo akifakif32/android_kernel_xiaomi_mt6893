@@ -2816,7 +2816,8 @@ cpus {
 			#address-cells = <2>;
 			#size-cells = <2>;
 			ranges;
-			dr_mode = "peripheral";
+			dr_mode = "otg";
+			role-switch-default-mode = "peripheral";
 			maximum-speed = "high-speed";
 			mediatek,force-vbus;
 			mediatek,clk-mgr;
