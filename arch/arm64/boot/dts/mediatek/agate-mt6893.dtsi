@@ -4,6 +4,7 @@ this file is only for attribution of ares
 #include "xiaomi-mt6893-common.dtsi"
 #include "k11st_touch.dtsi"
 #include "agate_mt6893_camera.dtsi"
+#include <dt-bindings/phy/phy.h>
 
 &odm {
 	thermal_message: thermal-message {
@@ -342,6 +343,10 @@ this file is only for attribution of ares
 		en_hvdcp;
 		en_intb;
 		en_sleep;
+		/* D+/D- switch through the USB2 PHY, as the 6.12 charger drivers do */
+		phys = <&u2port0 PHY_TYPE_USB2>;
+		phy-names = "usb2-phy";
+		usb = <&ssusb>;
 	};
 };
 

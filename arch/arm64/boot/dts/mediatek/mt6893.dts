@@ -1209,19 +1209,6 @@
 	ch-offset-scp = <0x200>;
 };
 
-&i2c0 {
-	/*
-	 * The stock dtbo adds the XMUSB350 charger type detector here; it
-	 * switches D+/D- through the USB2 PHY, as the 6.12 charger drivers do.
-	 */
-	xmusb350-charger@35 {
-		reg = <0x35>;
-		phys = <&u2port0 PHY_TYPE_USB2>;
-		phy-names = "usb2-phy";
-		usb = <&ssusb>;
-	};
-};
-
 &i2c9 {
 	ch-offset-i2c = <0x100>;
 	ch-offset-scp = <0x200>;
