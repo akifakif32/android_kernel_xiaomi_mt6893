@@ -8,7 +8,6 @@
 #include <linux/gunyah.h>
 #include <linux/notifier.h>
 #include <linux/types.h>
-#include <linux/android_kabi.h>
 
 #define GUNYAH_VMID_INVAL U16_MAX
 #define GUNYAH_MEM_HANDLE_INVAL U32_MAX
@@ -52,7 +51,6 @@ enum gunyah_rm_vm_status {
 	GUNYAH_RM_VM_STATUS_RESET_FAILED	= 12,
 	/* clang-format on */
 };
-ANDROID_KABI_ENUMERATOR_IGNORE(gunyah_rm_vm_status, GUNYAH_RM_VM_STATUS_RESET_FAILED);
 
 struct gunyah_rm_vm_status_payload {
 	__le16 vmid;
@@ -124,6 +122,7 @@ int gunyah_rm_get_vmid(struct gunyah_rm *rm, u16 *vmid);
 
 int gunyah_rm_vm_set_demand_paging(struct gunyah_rm *rm, u16 vmid, u32 count,
 				   struct gunyah_rm_mem_entry *mem_entries);
+bool gunyah_rm_has_demand_paging(struct gunyah_rm *rm, u16 vmid);
 
 enum gunyah_rm_range_id {
 	GUNYAH_RM_RANGE_ID_IMAGE = 0,

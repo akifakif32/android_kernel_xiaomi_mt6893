@@ -18,6 +18,7 @@
 #include <linux/pagemap.h>
 #include <linux/fuse.h>
 #include <linux/fs.h>
+#include <linux/file.h>
 #include <linux/mount.h>
 #include <linux/wait.h>
 #include <linux/list.h>
@@ -528,17 +529,17 @@ struct fuse_iqueue_ops {
 	/**
 	 * Send one forget
 	 */
-	void (*send_forget)(struct fuse_iqueue *fiq, struct fuse_forget_link *link);
+	void (*send_forget)(struct fuse_iqueue *fiq, struct fuse_forget_link *link, bool sync);
 
 	/**
 	 * Send interrupt for request
 	 */
-	void (*send_interrupt)(struct fuse_iqueue *fiq, struct fuse_req *req);
+	void (*send_interrupt)(struct fuse_iqueue *fiq, struct fuse_req *req, bool sync);
 
 	/**
 	 * Send one request
 	 */
-	void (*send_req)(struct fuse_iqueue *fiq, struct fuse_req *req);
+	void (*send_req)(struct fuse_iqueue *fiq, struct fuse_req *req, bool sync);
 
 	/**
 	 * Clean up when fuse_iqueue is destroyed
@@ -1575,6 +1576,7 @@ ssize_t fuse_passthrough_splice_write(struct pipe_inode_info *pipe,
 				      struct file *out, loff_t *ppos,
 				      size_t len, unsigned int flags);
 ssize_t fuse_passthrough_mmap(struct file *file, struct vm_area_struct *vma);
+int fuse_passthrough_fadvise(struct fuse_file *ff, loff_t offset, loff_t len, int advice);
 
 /* backing.c */
 
@@ -1838,6 +1840,18 @@ struct fuse_lookup_io {
 	struct fuse_entry_out feo;
 	struct fuse_entry_bpf feb;
 };
+
+static inline void fuse_entry_bpf_put(struct fuse_entry_bpf *feb)
+{
+	if (!IS_ERR_OR_NULL(feb->backing_file)) {
+		fput(feb->backing_file);
+		feb->backing_file = NULL;
+	}
+	if (!IS_ERR_OR_NULL(feb->bpf_file)) {
+		fput(feb->bpf_file);
+		feb->bpf_file = NULL;
+	}
+}
 
 int fuse_handle_backing(struct fuse_entry_bpf *feb, struct inode **backing_inode,
 			struct path *backing_path);

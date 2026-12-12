@@ -43,6 +43,7 @@
   __arch_copy_from_user
   __arch_copy_to_user
   arch_freq_scale
+  arch_invalidate_pmem
   arch_stack_walk
   arch_timer_read_counter
   argv_free
@@ -95,6 +96,8 @@
   bit_wait
   bit_wait_timeout
   __blk_alloc_disk
+  blk_crypto_profile_destroy
+  blk_crypto_profile_init
   blk_execute_rq
   blk_execute_rq_nowait
   blk_get_queue
@@ -187,6 +190,7 @@
   bus_get_dev_root
   bus_register
   bus_register_notifier
+  bus_rescan_devices
   bus_unregister
   bus_unregister_notifier
   caches_clean_inval_pou
@@ -712,6 +716,7 @@
   dev_pm_opp_enable
   dev_pm_opp_find_freq_ceil
   dev_pm_opp_find_freq_exact
+  dev_pm_opp_find_freq_exact_indexed
   dev_pm_opp_find_freq_floor
   dev_pm_opp_get_opp_count
   dev_pm_opp_get_voltage
@@ -731,6 +736,7 @@
   dev_pm_qos_remove_notifier
   dev_pm_qos_remove_request
   dev_pm_qos_update_request
+  dev_pm_set_dedicated_wake_irq
   dev_pm_set_wake_irq
   _dev_printk
   __dev_queue_xmit
@@ -810,6 +816,11 @@
   dma_heap_get_dev
   dma_heap_get_drvdata
   dma_heap_get_name
+  dma_iova_free
+  dma_iova_link
+  dma_iova_sync
+  dma_iova_try_alloc
+  dma_iova_unlink
   dmam_alloc_attrs
   dma_map_page_attrs
   dma_map_resource
@@ -955,6 +966,7 @@
   drm_edid_is_valid
   drm_edid_raw
   drm_edid_read_ddc
+  drm_edid_to_speaker_allocation
   drm_encoder_cleanup
   drm_encoder_init
   __drm_err
@@ -1098,6 +1110,7 @@
   __ethtool_get_link_ksettings
   ethtool_op_get_link
   ethtool_op_get_ts_info
+  ethtool_params_from_link_mode
   ethtool_sprintf
   ethtool_virtdev_set_link_ksettings
   eth_type_trans
@@ -1206,6 +1219,8 @@
   genl_register_family
   genl_unregister_family
   __genphy_config_aneg
+  genphy_c45_pma_read_ext_abilities
+  genphy_c45_read_lpa
   genphy_read_abilities
   genphy_read_mmd_unsupported
   genphy_read_status
@@ -1241,6 +1256,7 @@
   get_net_ns_by_pid
   get_option
   get_page_owner_handle
+  get_phy_device
   get_pid_task
   get_random_bytes
   get_random_u16
@@ -1311,9 +1327,12 @@
   gunyah_hypercall_vcpu_run
   gunyah_qtvm_register_notifier
   gunyah_qtvm_unregister_notifier
+  gunyah_reclaim_fw_parcel
   gunyah_rm_call
   gunyah_rm_notifier_register
   gunyah_rm_notifier_unregister
+  gunyah_rm_register_platform_ops
+  gunyah_rm_unregister_platform_ops
   gunyah_vm_get
   gunyah_vm_put
   h4_recv_buf
@@ -1619,9 +1638,9 @@
   irq_create_fwspec_mapping
   irq_create_mapping_affinity
   irq_dispose_mapping
+  __irq_domain_alloc_fwnode
   __irq_domain_alloc_irqs
   irq_domain_alloc_irqs_parent
-  __irq_domain_alloc_fwnode
   irq_domain_create_hierarchy
   irq_domain_disconnect_hierarchy
   irq_domain_free_fwnode
@@ -1656,9 +1675,9 @@
   irq_work_queue
   irq_work_queue_on
   irq_work_sync
-  is_vmalloc_addr
   isolate_and_split_free_page
   isolate_anon_lru_page
+  is_vmalloc_addr
   iterate_fd
   jiffies
   jiffies_to_msecs
@@ -1822,6 +1841,7 @@
   l2tp_tunnel_register
   l2tp_udp_encap_recv
   l2tp_xmit_skb
+  led_blink_set_oneshot
   led_classdev_flash_register_ext
   led_classdev_flash_unregister
   led_classdev_unregister
@@ -1831,6 +1851,7 @@
   led_set_brightness_sync
   led_set_flash_brightness
   led_set_flash_timeout
+  led_stop_software_blink
   led_trigger_event
   led_trigger_register
   led_trigger_register_simple
@@ -1877,6 +1898,7 @@
   mdiobus_modify_changed
   __mdiobus_read
   mdiobus_read
+  __mdiobus_modify_changed
   __mdiobus_register
   mdiobus_unregister
   __mdiobus_write
@@ -1986,6 +2008,7 @@
   __netdev_alloc_skb
   netdev_change_features
   netdev_err
+  netdev_features_change
   netdev_increment_features
   netdev_info
   netdev_lower_state_changed
@@ -2087,6 +2110,7 @@
   ns_to_timespec64
   n_tty_ioctl_helper
   __num_online_cpus
+  nvmem_add_one_cell
   nvmem_cell_get
   nvmem_cell_put
   nvmem_cell_read
@@ -2096,6 +2120,10 @@
   nvmem_cell_write
   nvmem_device_read
   nvmem_device_write
+  __nvmem_layout_driver_register
+  nvmem_layout_driver_unregister
+  nvmem_layout_register
+  nvmem_layout_unregister
   of_address_to_resource
   of_alias_from_compatible
   of_alias_get_id
@@ -2143,6 +2171,7 @@
   of_get_child_by_name
   of_get_cpu_node
   of_get_mac_address
+  of_get_mac_address_nvmem
   of_get_named_gpio
   of_get_next_available_child
   of_get_next_child
@@ -2173,6 +2202,7 @@
   of_n_addr_cells
   of_node_name_eq
   of_n_size_cells
+  of_nvmem_layout_get_container
   __of_parse_phandle_with_args
   of_pci_parse_bus_range
   of_phandle_iterator_init
@@ -2202,6 +2232,7 @@
   of_root
   of_translate_address
   of_translate_dma_region
+  of_update_property
   on_each_cpu_cond_mask
   oops_in_progress
   open_candev
@@ -2219,6 +2250,7 @@
   page_pool_put_unrefed_page
   panic
   panic_notifier_list
+  panic_reboot_mode
   panic_timeout
   param_array_ops
   param_get_int
@@ -2238,7 +2270,14 @@
   pci_aer_clear_nonfatal_status
   pci_alloc_irq_vectors_affinity
   pci_assign_resource
+  pci_bus_add_device
+  pci_bus_add_devices
+  pci_bus_assign_resources
+  pci_bus_claim_resources
+  pci_bus_error_reset
+  pci_bus_size_bridges
   pci_bus_type
+  pci_clear_and_set_config_dword
   pci_clear_master
   pci_dev_get
   pci_device_group
@@ -2248,17 +2287,23 @@
   pci_disable_device
   pci_disable_msi
   pci_ecam_create
+  pci_ecam_free
   pci_ecam_map_bus
   pcie_capability_clear_and_set_word_unlocked
   pcie_capability_read_word
+  pcie_capability_write_word
+  pcie_do_recovery
   pci_enable_device
   pci_find_ext_capability
+  pci_find_vsec_capability
+  pci_flags
   pci_free_irq_vectors
   pci_generic_config_read
   pci_generic_config_write
   pci_get_device
   pci_get_domain_bus_and_slot
   pci_host_common_probe
+  pci_host_handle_link_down
   pci_host_probe
   pci_iomap
   pci_iounmap
@@ -2275,13 +2320,16 @@
   pci_request_region
   pci_restore_state
   pci_save_state
+  pci_scan_root_bus_bridge
   pci_set_master
   pci_set_power_state
+  pci_stop_and_remove_bus_device_locked
   pci_store_saved_state
   pci_unregister_driver
   pci_walk_bus
   pci_write_config_dword
   pci_write_config_word
+  pcie_bus_configure_settings
   pcpu_alloc_noprof
   pcpu_nr_pages
   __percpu_down_read
@@ -2312,6 +2360,8 @@
   phy_attached_info
   phy_calibrate
   phy_connect
+  phy_device_free
+  phy_device_register
   phy_disconnect
   phy_do_ioctl_running
   phy_drivers_register
@@ -2326,10 +2376,7 @@
   phy_init
   phy_init_eee
   phy_init_hw
-  phy_pm_runtime_get
-  phy_pm_runtime_get_sync
-  phy_pm_runtime_put
-  phy_pm_runtime_put_sync
+  phy_lookup_setting
   phylink_connect_phy
   phylink_create
   phylink_destroy
@@ -2360,6 +2407,10 @@
   phy_mac_interrupt
   phy_modify
   phy_modify_mmd
+  phy_pm_runtime_get
+  phy_pm_runtime_get_sync
+  phy_pm_runtime_put
+  phy_pm_runtime_put_sync
   phy_power_off
   phy_power_on
   phy_print_status
@@ -2388,6 +2439,7 @@
   pin_user_pages_fast
   pipe_lock
   pipe_unlock
+  __pkvm_topup_hyp_alloc
   platform_bus_type
   platform_device_add
   platform_device_add_data
@@ -2514,12 +2566,12 @@
   ptp_clock_register
   ptp_clock_unregister
   ptp_parse_header
+  putback_movable_pages
   put_cmsg
   __put_cred
   put_device
   put_disk
   put_iova_domain
-  putback_movable_pages
   __put_net
   put_pid
   put_sg_io_hdr
@@ -2819,6 +2871,7 @@
   sched_clock_read_retry
   sched_feat_keys
   sched_feat_names
+  __sched_proxy_exec
   sched_setattr
   sched_set_fifo
   sched_set_fifo_low
@@ -3033,6 +3086,7 @@
   smp_call_function_single
   smp_call_function_single_async
   snapshot_get_image_size
+  snd_ctl_remove
   snd_info_create_card_entry
   snd_info_create_module_entry
   snd_info_free_entry
@@ -3040,11 +3094,16 @@
   snd_interval_refine
   snd_jack_set_key
   snd_pcm_format_width
+  snd_pcm_hw_constraint_msbits
   _snd_pcm_hw_params_any
+  snd_pcm_stream_lock
+  snd_pcm_stream_unlock
+  snd_pcm_std_chmaps
   snd_soc_add_component_controls
   snd_soc_card_get_kcontrol
   snd_soc_card_jack_new
   snd_soc_component_exit_regmap
+  snd_soc_component_get_kcontrol
   snd_soc_component_init_regmap
   snd_soc_component_read
   snd_soc_component_update_bits
@@ -3104,6 +3163,7 @@
   sock_common_recvmsg
   sock_common_setsockopt
   __sock_create
+  sock_create
   sock_create_kern
   sock_diag_register
   sock_diag_save_cookie
@@ -3241,6 +3301,7 @@
   sysfs_create_link
   sysfs_emit
   sysfs_emit_at
+  sysfs_file_change_owner
   __sysfs_match_string
   sysfs_notify
   sysfs_remove_bin_file
@@ -3255,6 +3316,7 @@
   sysrq_mask
   system_32bit_el0_cpumask
   system_cpucaps
+  system_dfl_wq
   system_freezable_power_efficient_wq
   system_freezable_wq
   system_highpri_wq
@@ -3319,6 +3381,7 @@
   trace_event_reg
   trace_get_event_file
   trace_handle_return
+  __traceiter_android_rvh___set_task_cpu
   __traceiter_android_rvh_account_irq
   __traceiter_android_rvh_after_dequeue_task
   __traceiter_android_rvh_after_enqueue_task
@@ -3349,6 +3412,7 @@
   __traceiter_android_rvh_get_nohz_timer_target
   __traceiter_android_rvh_gh_after_vcpu_run
   __traceiter_android_rvh_gh_before_vcpu_run
+  __traceiter_android_rvh_gh_note_fw_parcel
   __traceiter_android_rvh_gh_vcpu_release
   __traceiter_android_rvh_gh_vm_release
   __traceiter_android_rvh_gic_v3_set_affinity
@@ -3357,6 +3421,7 @@
   __traceiter_android_rvh_migrate_queued_task
   __traceiter_android_rvh_new_task_stats
   __traceiter_android_rvh_prepare_prio_fork
+  __traceiter_android_rvh_psci_system_reset2
   __traceiter_android_rvh_replace_next_task_fair
   __traceiter_android_rvh_rtmutex_prepare_setprio
   __traceiter_android_rvh_rto_next_cpu
@@ -3371,6 +3436,7 @@
   __traceiter_android_rvh_sched_rebalance_domains
   __traceiter_android_rvh_sched_setaffinity
   __traceiter_android_rvh_schedule
+  __traceiter_android_rvh_scmi_limit_notify_cb
   __traceiter_android_rvh_select_fallback_rq
   __traceiter_android_rvh_select_task_rq_fair
   __traceiter_android_rvh_select_task_rq_rt
@@ -3409,6 +3475,9 @@
   __traceiter_android_vh_dump_throttled_rt_tasks
   __traceiter_android_vh_encrypt_page
   __traceiter_android_vh_free_task
+  __traceiter_android_vh_freq_qos_add_request
+  __traceiter_android_vh_freq_qos_remove_request
+  __traceiter_android_vh_freq_qos_update_request
   __traceiter_android_vh_ftrace_dump_buffer
   __traceiter_android_vh_ftrace_format_check
   __traceiter_android_vh_ftrace_oops_enter
@@ -3433,10 +3502,12 @@
   __traceiter_android_vh_show_resume_epoch_val
   __traceiter_android_vh_show_suspend_epoch_val
   __traceiter_android_vh_skip_swap_map_write
+  __traceiter_android_vh_snd_pcm_check_no_buffer
   __traceiter_android_vh_switching_to_scx
   __traceiter_android_vh_thermal_pm_notify_suspend
   __traceiter_android_vh_timer_calc_index
   __traceiter_android_vh_try_fixup_sea
+  __traceiter_android_vh_kernel_nofault
   __traceiter_android_vh_ufs_check_int_errors
   __traceiter_android_vh_ufs_compl_command
   __traceiter_android_vh_ufs_send_command
@@ -3444,6 +3515,7 @@
   __traceiter_android_vh_ufs_send_uic_command
   __traceiter_android_vh_ufs_update_sdev
   __traceiter_android_vh_update_topology_flags_workfn
+  __traceiter_android_vh_xhci_handle_offload
   __traceiter_binder_transaction_received
   __traceiter_cpu_frequency_limits
   __traceiter_cpu_idle
@@ -3460,6 +3532,7 @@
   __traceiter_suspend_resume
   __traceiter_xdp_exception
   trace_output_call
+  __tracepoint_android_rvh___set_task_cpu
   __tracepoint_android_rvh_account_irq
   __tracepoint_android_rvh_after_dequeue_task
   __tracepoint_android_rvh_after_enqueue_task
@@ -3490,6 +3563,7 @@
   __tracepoint_android_rvh_get_nohz_timer_target
   __tracepoint_android_rvh_gh_after_vcpu_run
   __tracepoint_android_rvh_gh_before_vcpu_run
+  __tracepoint_android_rvh_gh_note_fw_parcel
   __tracepoint_android_rvh_gh_vcpu_release
   __tracepoint_android_rvh_gh_vm_release
   __tracepoint_android_rvh_gic_v3_set_affinity
@@ -3498,6 +3572,7 @@
   __tracepoint_android_rvh_migrate_queued_task
   __tracepoint_android_rvh_new_task_stats
   __tracepoint_android_rvh_prepare_prio_fork
+  __tracepoint_android_rvh_psci_system_reset2
   __tracepoint_android_rvh_replace_next_task_fair
   __tracepoint_android_rvh_rtmutex_prepare_setprio
   __tracepoint_android_rvh_rto_next_cpu
@@ -3512,6 +3587,7 @@
   __tracepoint_android_rvh_sched_rebalance_domains
   __tracepoint_android_rvh_sched_setaffinity
   __tracepoint_android_rvh_schedule
+  __tracepoint_android_rvh_scmi_limit_notify_cb
   __tracepoint_android_rvh_select_fallback_rq
   __tracepoint_android_rvh_select_task_rq_fair
   __tracepoint_android_rvh_select_task_rq_rt
@@ -3547,9 +3623,12 @@
   __tracepoint_android_vh_cpuidle_psci_enter
   __tracepoint_android_vh_cpuidle_psci_exit
   __tracepoint_android_vh_do_wake_up_sync
-  __tracepoint_android_vh_encrypt_page
   __tracepoint_android_vh_dump_throttled_rt_tasks
+  __tracepoint_android_vh_encrypt_page
   __tracepoint_android_vh_free_task
+  __tracepoint_android_vh_freq_qos_add_request
+  __tracepoint_android_vh_freq_qos_remove_request
+  __tracepoint_android_vh_freq_qos_update_request
   __tracepoint_android_vh_ftrace_dump_buffer
   __tracepoint_android_vh_ftrace_format_check
   __tracepoint_android_vh_ftrace_oops_enter
@@ -3578,6 +3657,7 @@
   __tracepoint_android_vh_thermal_pm_notify_suspend
   __tracepoint_android_vh_timer_calc_index
   __tracepoint_android_vh_try_fixup_sea
+  __tracepoint_android_vh_kernel_nofault
   __tracepoint_android_vh_ufs_check_int_errors
   __tracepoint_android_vh_ufs_compl_command
   __tracepoint_android_vh_ufs_send_command
@@ -3585,6 +3665,8 @@
   __tracepoint_android_vh_ufs_send_uic_command
   __tracepoint_android_vh_ufs_update_sdev
   __tracepoint_android_vh_update_topology_flags_workfn
+  __tracepoint_android_vh_xhci_handle_offload
+  __tracepoint_android_vh_snd_pcm_check_no_buffer
   __tracepoint_binder_transaction_received
   __tracepoint_cpu_frequency_limits
   __tracepoint_cpu_idle
@@ -3994,6 +4076,8 @@
   vmalloc_to_page
   vmalloc_to_pfn
   vmap
+  vmap_pages_range_noflush
+  __vmap_pages_range_noflush
   vmemdup_user
   vmf_insert_mixed
   vmf_insert_pfn
@@ -4014,6 +4098,8 @@
   vsnprintf
   vsprintf
   vunmap
+  vunmap_range_noflush
+  __vunmap_range_noflush
   vzalloc_noprof
   wait_for_completion
   wait_for_completion_interruptible
@@ -4074,6 +4160,7 @@
   xfrm_lookup
   xhci_create_secondary_interrupter
   xhci_get_endpoint_index
+  xhci_handle_event_trb
   xhci_initialize_ring_info
   xhci_remove_secondary_interrupter
   xhci_sideband_add_endpoint
@@ -4100,6 +4187,8 @@
   xsk_tx_peek_desc
   xsk_tx_release
   xsk_uses_need_wakeup
+  xt_register_targets
+  xt_unregister_targets
   zap_page_range_single
   zap_vma_ptes
   zlib_deflate

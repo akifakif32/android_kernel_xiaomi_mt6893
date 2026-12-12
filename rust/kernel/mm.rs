@@ -15,10 +15,18 @@ use crate::{
     bindings,
     types::{ARef, AlwaysRefCounted, NotThreadSafe, Opaque},
 };
-use core::{ops::Deref, ptr::NonNull};
+use core::{
+    cmp::{Eq, PartialEq},
+    ops::Deref,
+    ptr::{self, NonNull},
+};
 
 pub mod virt;
-use virt::VmAreaRef;
+use virt::VmaRef;
+
+#[cfg(CONFIG_MMU)]
+pub use mmput_async::MmWithUserAsync;
+mod mmput_async;
 
 /// A wrapper for the kernel's `struct mm_struct`.
 ///
@@ -110,48 +118,6 @@ impl Deref for MmWithUser {
     }
 }
 
-/// A wrapper for the kernel's `struct mm_struct`.
-///
-/// This type is identical to `MmWithUser` except that it uses `mmput_async` when dropping a
-/// refcount. This means that the destructor of `ARef<MmWithUserAsync>` is safe to call in atomic
-/// context.
-///
-/// # Invariants
-///
-/// Values of this type are always refcounted using `mmget`. The value of `mm_users` is non-zero.
-#[repr(transparent)]
-pub struct MmWithUserAsync {
-    mm: MmWithUser,
-}
-
-// SAFETY: It is safe to call `mmput_async` on another thread than where `mmget` was called.
-unsafe impl Send for MmWithUserAsync {}
-// SAFETY: All methods on `MmWithUserAsync` can be called in parallel from several threads.
-unsafe impl Sync for MmWithUserAsync {}
-
-// SAFETY: By the type invariants, this type is always refcounted.
-unsafe impl AlwaysRefCounted for MmWithUserAsync {
-    fn inc_ref(&self) {
-        // SAFETY: The pointer is valid since self is a reference.
-        unsafe { bindings::mmget(self.as_raw()) };
-    }
-
-    unsafe fn dec_ref(obj: NonNull<Self>) {
-        // SAFETY: The caller is giving up their refcount.
-        unsafe { bindings::mmput_async(obj.cast().as_ptr()) };
-    }
-}
-
-// Make all `MmWithUser` methods available on `MmWithUserAsync`.
-impl Deref for MmWithUserAsync {
-    type Target = MmWithUser;
-
-    #[inline]
-    fn deref(&self) -> &MmWithUser {
-        &self.mm
-    }
-}
-
 // These methods are safe to call even if `mm_users` is zero.
 impl Mm {
     /// Returns a raw pointer to the inner `mm_struct`.
@@ -186,7 +152,33 @@ impl Mm {
             None
         }
     }
+
+    /// Returns whether this address space still has any users (`mm_users > 0`).
+    ///
+    /// Unlike [`Mm::mmget_not_zero`], this does not increment or decrement `mm_users` and
+    /// therefore cannot trigger `mmput()` / `exit_mmap()`. This makes it safe to use solely as
+    /// a liveness check while holding locks (including spinlocks or another `mm`'s `mmap_lock`)
+    /// without risking lock recursion or sleeping, and without atomic refcount churn.
+    ///
+    /// Because no `mmget` reference is acquired, `mm_users` may drop to zero concurrently after
+    /// this call returns `true`; callers that need to access the address space itself must use
+    /// [`Mm::mmget_not_zero`] instead.
+    #[inline]
+    pub fn has_users(&self) -> bool {
+        // SAFETY: The pointer is valid since `self` is a shared reference (`mmgrab` refcount is
+        // non-zero), and `mm_users` is read atomically.
+        unsafe { bindings::mm_has_users(self.as_raw().cast_const()) }
+    }
 }
+
+impl PartialEq for Mm {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        ptr::eq(self.as_raw(), other.as_raw())
+    }
+}
+
+impl Eq for Mm {}
 
 // These methods require `mm_users` to be non-zero.
 impl MmWithUser {
@@ -203,13 +195,6 @@ impl MmWithUser {
         unsafe { &*ptr.cast() }
     }
 
-    /// Use `mmput_async` when dropping this refcount.
-    #[inline]
-    pub fn into_mmput_async(me: ARef<MmWithUser>) -> ARef<MmWithUserAsync> {
-        // SAFETY: The layouts and invariants are compatible.
-        unsafe { ARef::from_raw(ARef::into_raw(me).cast()) }
-    }
-
     /// Attempt to access a vma using the vma read lock.
     ///
     /// This is an optimistic trylock operation, so it may fail if there is contention. In that
@@ -222,12 +207,12 @@ impl MmWithUser {
         {
             // SAFETY: Calling `bindings::lock_vma_under_rcu` is always okay given an mm where
             // `mm_users` is non-zero.
-            let vma = unsafe { bindings::lock_vma_under_rcu(self.as_raw(), vma_addr as _) };
+            let vma = unsafe { bindings::lock_vma_under_rcu(self.as_raw(), vma_addr) };
             if !vma.is_null() {
                 return Some(VmaReadGuard {
                     // SAFETY: If `lock_vma_under_rcu` returns a non-null ptr, then it points at a
                     // valid vma. The vma is stable for as long as the vma read lock is held.
-                    vma: unsafe { VmAreaRef::from_raw(vma) },
+                    vma: unsafe { VmaRef::from_raw(vma) },
                     _nts: NotThreadSafe,
                 });
             }
@@ -285,18 +270,20 @@ pub struct MmapReadGuard<'a> {
 impl<'a> MmapReadGuard<'a> {
     /// Look up a vma at the given address.
     #[inline]
-    pub fn vma_lookup(&self, vma_addr: usize) -> Option<&virt::VmAreaRef> {
-        // SAFETY: We hold a reference to the mm, so the pointer must be valid. Any value is okay
-        // for `vma_addr`.
-        let vma = unsafe { bindings::vma_lookup(self.mm.as_raw(), vma_addr as _) };
+    pub fn vma_lookup(&self, vma_addr: usize) -> Option<&virt::VmaRef> {
+        // SAFETY: By the type invariants we hold the mmap read guard, so we can safely call this
+        // method. Any value is okay for `vma_addr`.
+        let vma = unsafe { bindings::vma_lookup(self.mm.as_raw(), vma_addr) };
 
         if vma.is_null() {
             None
         } else {
-            // SAFETY: We just checked that a vma was found, so the pointer is valid. Furthermore,
-            // the returned area will borrow from this read lock guard, so it can only be used
-            // while the mmap read lock is still held.
-            unsafe { Some(virt::VmAreaRef::from_raw(vma)) }
+            // SAFETY: We just checked that a vma was found, so the pointer references a valid vma.
+            //
+            // Furthermore, the returned vma is still under the protection of the read lock guard
+            // and can be used while the mmap read lock is still held. That the vma is not used
+            // after the MmapReadGuard gets dropped is enforced by the borrow-checker.
+            unsafe { Some(virt::VmaRef::from_raw(vma)) }
         }
     }
 }
@@ -315,17 +302,17 @@ impl Drop for MmapReadGuard<'_> {
 ///
 /// This `VmaReadGuard` guard owns the vma read lock.
 pub struct VmaReadGuard<'a> {
-    vma: &'a VmAreaRef,
+    vma: &'a VmaRef,
     // `vma_end_read` must be called on the same thread as where the lock was taken
     _nts: NotThreadSafe,
 }
 
-// Make all `VmAreaRef` methods available on `VmaReadGuard`.
+// Make all `VmaRef` methods available on `VmaReadGuard`.
 impl Deref for VmaReadGuard<'_> {
-    type Target = VmAreaRef;
+    type Target = VmaRef;
 
     #[inline]
-    fn deref(&self) -> &VmAreaRef {
+    fn deref(&self) -> &VmaRef {
         self.vma
     }
 }

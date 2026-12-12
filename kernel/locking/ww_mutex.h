@@ -281,21 +281,16 @@ __ww_mutex_die(struct MUTEX *lock, struct MUTEX_WAITER *waiter,
 		return false;
 
 	if (waiter->ww_ctx->acquired > 0 && __ww_ctx_less(waiter->ww_ctx, ww_ctx)) {
-		/* nested as we should hold current->blocked_lock already */
-		raw_spin_lock_nested(&waiter->task->blocked_lock, SINGLE_DEPTH_NESTING);
 #ifndef WW_RT
 		debug_mutex_wake_waiter(lock, waiter);
+#endif
 		/*
 		 * When waking up the task to die, be sure to set the
-		 * blocked_on_state to WAKING. Otherwise we can see
-		 * circular blocked_on relationships that can't
-		 * resolve.
+		 * blocked_on to PROXY_WAKING. Otherwise we can see
+		 * circular blocked_on relationships that can't resolve.
 		 */
-		WARN_ON(get_task_blocked_on(waiter->task) != lock);
-#endif
-		set_blocked_on_waking(waiter->task);
+		set_task_blocked_on_waking(waiter->task, lock);
 		wake_q_add(wake_q, waiter->task);
-		raw_spin_unlock(&waiter->task->blocked_lock);
 	}
 
 	return true;
@@ -343,16 +338,17 @@ static bool __ww_mutex_wound(struct MUTEX *lock,
 		 * wakeup pending to re-read the wounded state.
 		 */
 		if (owner != current) {
-			/* nested as we should hold current->blocked_lock already */
-			raw_spin_lock_nested(&owner->blocked_lock, SINGLE_DEPTH_NESTING);
 			/*
 			 * When waking up the task to wound, be sure to set the
-			 * blocked_on_state flag. Otherwise we can see circular
-			 * blocked_on relationships that can't resolve.
+			 * blocked_on to PROXY_WAKING. Otherwise we can see
+			 * circular blocked_on relationships that can't resolve.
+			 *
+			 * NOTE: We pass NULL here instead of lock, because we
+			 * are waking the mutex owner, who may be currently
+			 * blocked on a different mutex.
 			 */
-			set_blocked_on_waking(owner);
+			set_task_blocked_on_waking(owner, NULL);
 			wake_q_add(wake_q, owner);
-			raw_spin_unlock(&owner->blocked_lock);
 		}
 		return true;
 	}

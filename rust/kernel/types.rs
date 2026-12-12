@@ -428,6 +428,28 @@ impl<T: AlwaysRefCounted> Drop for ARef<T> {
     }
 }
 
+impl<T, U> PartialEq<ARef<U>> for ARef<T>
+where
+    T: AlwaysRefCounted + PartialEq<U>,
+    U: AlwaysRefCounted,
+{
+    #[inline]
+    fn eq(&self, other: &ARef<U>) -> bool {
+        T::eq(&**self, &**other)
+    }
+}
+impl<T: AlwaysRefCounted + Eq> Eq for ARef<T> {}
+
+impl<T, U> PartialEq<&'_ U> for ARef<T>
+where
+    T: AlwaysRefCounted + PartialEq<U>,
+{
+    #[inline]
+    fn eq(&self, other: &&U) -> bool {
+        T::eq(&**self, other)
+    }
+}
+
 /// A sum type that always holds either a value of type `L` or `R`.
 pub enum Either<L, R> {
     /// Constructs an instance of [`Either`] containing a value of type `L`.
@@ -465,6 +487,18 @@ impl_frombytes! {
     // patterns are also acceptable for arrays of that type.
     {<T: FromBytes>} [T],
     {<T: FromBytes, const N: usize>} [T; N],
+
+    uapi::wrapfd_wrap,
+    uapi::wrapfd_get_state,
+    uapi::wrapfd_load,
+    uapi::wrapfd_rewrap,
+    uapi::wrapfd_add_monitor,
+    uapi::wrapfd_add_monitors,
+    uapi::wrapfd_del_monitor,
+    uapi::wrapfd_del_monitors,
+    uapi::wrapfd_event,
+    uapi::wrapfd_events,
+    uapi::wrapfd_repopulate,
 }
 
 /// Types that can be viewed as an immutable slice of initialized bytes.
@@ -482,7 +516,17 @@ impl_frombytes! {
 ///
 /// Values of this type may not contain any uninitialized bytes. This type must not have interior
 /// mutability.
-pub unsafe trait AsBytes {}
+pub unsafe trait AsBytes {
+    /// Returns `self` as a slice of bytes.
+    fn as_bytes(&self) -> &[u8] {
+        // CAST: `Self` implements `AsBytes` thus all bytes of `self` are initialized.
+        let data = core::ptr::from_ref(self).cast::<u8>();
+        let len = core::mem::size_of_val(self);
+
+        // SAFETY: `data` is non-null and valid for reads of `len * sizeof::<u8>()` bytes.
+        unsafe { core::slice::from_raw_parts(data, len) }
+    }
+}
 
 /// Zero-sized type to mark types not [`Send`].
 ///
@@ -524,4 +568,13 @@ impl_asbytes! {
     // itself does not have any uninitialized portions either.
     {<T: AsBytes>} [T],
     {<T: AsBytes, const N: usize>} [T; N],
+
+    uapi::wrapfd_wrap,
+    uapi::wrapfd_get_state,
+    uapi::wrapfd_load,
+    uapi::wrapfd_rewrap,
+    uapi::wrapfd_add_monitors,
+    uapi::wrapfd_del_monitors,
+    uapi::wrapfd_event,
+    uapi::wrapfd_events,
 }
