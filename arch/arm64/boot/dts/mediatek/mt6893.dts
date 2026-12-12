@@ -1164,20 +1164,6 @@
 };
 
 /*
- * Volume up is keypad key 0 and volume down is key 1, as in the stock
- * dtbo (mediatek,kpd-hw-init-map). The power key and the PMIC home key
- * (also volume up) come from the mt6359keys node of the stock dtbo.
- */
-&keypad {
-	mediatek,hw-init-map = <115 114 0 0 0 0 0 0 0 0 0 0 0
-				0 0 0 0 0 0 0 0 0 0 0 0 0 0
-				0 0 0 0 0 0 0 0 0 0 0 0 0 0
-				0 0 0 0 0 0 0 0 0 0 0 0 0 0
-				0 0 0 0 0 0 0 0 0 0 0 0 0 0
-				0 0 0>;
-};
-
-/*
  * The CPU and SRAM rails run in hardware mode (the preloader reports "vproc/
  * vsram run as hw default") and have no consumer in the kernel, so the
  * regulator core switched them off as unused 30 seconds into boot. That only
