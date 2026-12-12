@@ -124,6 +124,46 @@ int ssusb_set_vbus(struct otg_switch_mtk *otg_sx, int is_on)
 	return 0;
 }
 
+static void ssusb_dev_role_apply(struct ssusb_mtk *ssusb, bool on);
+
+/*
+ * dr_mode = "otg" with a device default (role-switch-default-mode =
+ * "peripheral") and a role switch provider (extcon-mtk-usb): NONE means the
+ * cable went away. The port has no VBUS input (mediatek,force-vbus), so the
+ * device has to be stopped then, as dr_mode = "peripheral" does, not kept
+ * running as the default role, which kept D+ up and system suspend refused.
+ * A host session ends with the port back on the device side, stopped.
+ */
+static void ssusb_mode_sw_work_dev_default(struct otg_switch_mtk *otg_sx,
+					   enum usb_role desired_role)
+{
+	struct ssusb_mtk *ssusb = otg_sx_to_ssusb(otg_sx);
+
+	if (desired_role == USB_ROLE_HOST) {
+		if (ssusb->is_host)
+			return;
+		/* stop the device first, with the disconnect it never saw */
+		ssusb_dev_role_apply(ssusb, false);
+		pm_runtime_get_sync(ssusb->dev);
+		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_HOST);
+		switch_port_to_host(ssusb);
+		ssusb_set_vbus(otg_sx, 1);
+		ssusb->is_host = true;
+		pm_runtime_put(ssusb->dev);
+		return;
+	}
+
+	if (ssusb->is_host) {
+		pm_runtime_get_sync(ssusb->dev);
+		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_DEVICE);
+		ssusb->is_host = false;
+		ssusb_set_vbus(otg_sx, 0);
+		switch_port_to_device(ssusb);
+		pm_runtime_put(ssusb->dev);
+	}
+	ssusb_dev_role_apply(ssusb, desired_role == USB_ROLE_DEVICE);
+}
+
 static void ssusb_mode_sw_work(struct work_struct *work)
 {
 	struct otg_switch_mtk *otg_sx =
@@ -132,6 +172,11 @@ static void ssusb_mode_sw_work(struct work_struct *work)
 	struct mtu3 *mtu = ssusb->u3d;
 	enum usb_role desired_role = otg_sx->desired_role;
 	enum usb_role current_role;
+
+	if (otg_sx->default_role == USB_ROLE_DEVICE) {
+		ssusb_mode_sw_work_dev_default(otg_sx, desired_role);
+		return;
+	}
 
 	current_role = ssusb->is_host ? USB_ROLE_HOST : USB_ROLE_DEVICE;
 
@@ -299,7 +344,17 @@ static int ssusb_role_sw_register(struct otg_switch_mtk *otg_sx)
 	if (IS_ERR(otg_sx->role_sw))
 		return PTR_ERR(otg_sx->role_sw);
 
-	ssusb_set_mode(otg_sx, otg_sx->default_role);
+	/*
+	 * With a device default the port has no VBUS input (see
+	 * ssusb_mode_sw_work_dev_default()), so only the role switch provider
+	 * knows about a cable: it sets the device role on a plug, including
+	 * one present at boot (extcon-mtk-usb does at ~3 s), and none on an
+	 * unplug. Start with no role. Started in the default device role, a
+	 * phone booted without a cable had the device running with D+ up as
+	 * soon as the gadget bound, and every system suspend was refused.
+	 */
+	ssusb_set_mode(otg_sx, otg_sx->default_role == USB_ROLE_DEVICE ?
+		       USB_ROLE_NONE : otg_sx->default_role);
 
 	return 0;
 }
@@ -338,13 +393,9 @@ void ssusb_otg_switch_exit(struct ssusb_mtk *ssusb)
  * for USB_ROLE_NONE. Only device and none are honoured here, a host role
  * needs dr_mode = "otg".
  */
-static void ssusb_dev_role_sw_work(struct work_struct *work)
+static void ssusb_dev_role_apply(struct ssusb_mtk *ssusb, bool on)
 {
-	struct otg_switch_mtk *otg_sx =
-		container_of(work, struct otg_switch_mtk, dr_work);
-	struct ssusb_mtk *ssusb = otg_sx_to_ssusb(otg_sx);
 	struct mtu3 *mtu = ssusb->u3d;
-	bool on = otg_sx->desired_role == USB_ROLE_DEVICE;
 	unsigned long flags;
 
 	pm_runtime_get_sync(ssusb->dev);
@@ -368,8 +419,16 @@ static void ssusb_dev_role_sw_work(struct work_struct *work)
 		pm_runtime_put(mtu->dev);
 	}
 
-	/* without a bound gadget mtu3_gadget_start() starts the device */
-	if (!mtu->gadget_driver || on == mtu->is_active)
+	/*
+	 * Without a bound gadget mtu3_gadget_start() starts the device. A
+	 * running device is stopped even without one: in otg mode
+	 * mtu3_gadget_stop() leaves the device running (the role switch owns
+	 * it there). When the UDC was unbound as the cable went away, the
+	 * device stayed on, the gadget bound again pulled D+ up, and with the
+	 * forced VBUS the IP never went to sleep: "ip sleep failed", -EBUSY,
+	 * every system suspend refused until the next plug.
+	 */
+	if (on == mtu->is_active || (on && !mtu->gadget_driver))
 		goto out;
 
 	dev_info(ssusb->dev, "device role: %s\n", on ? "start" : "stop");
@@ -395,6 +454,15 @@ out:
 	spin_unlock_irqrestore(&mtu->lock, flags);
 	enable_irq(mtu->irq);
 	pm_runtime_put(ssusb->dev);
+}
+
+static void ssusb_dev_role_sw_work(struct work_struct *work)
+{
+	struct otg_switch_mtk *otg_sx =
+		container_of(work, struct otg_switch_mtk, dr_work);
+
+	ssusb_dev_role_apply(otg_sx_to_ssusb(otg_sx),
+			     otg_sx->desired_role == USB_ROLE_DEVICE);
 }
 
 static int ssusb_dev_role_sw_set(struct usb_role_switch *sw,
