@@ -298,6 +298,8 @@ this file is only for attribution of ares
 };
 
 &i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	/* before p0.1 lot1 */
 	clock-frequency = <100000>;
 	bq27z561_i2c0@55 {
@@ -351,6 +353,8 @@ this file is only for attribution of ares
 };
 
 &i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	clock-frequency = <400000>;
 	/* after p0.1 lot1 */
 	bq27z561_i2c9: bq27z561_i2c9@55 {
@@ -380,6 +384,8 @@ this file is only for attribution of ares
 };
 
 &i2c11 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	clock-frequency = <400000>;
 
         bq2597x-master@65 {
@@ -605,6 +611,8 @@ this file is only for attribution of ares
 
 //WL2866D start
 &i2c4 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	wl2866d1_pm:willsemi,ldo@28 {
 		compatible = "willsemi,wl2866d1";
 		reg = <0x28>;/*slave address*/
@@ -792,7 +800,6 @@ this file is only for attribution of ares
 &{/} {
 	nfc: nfc {
 		compatible = "mediatek,nfc-gpio-v2";
-		reg = <0x08>;
 		gpio-rst = <10>;
 		gpio-rst-std = <&pio 10 0x0>;
 		gpio-irq = <11>;
@@ -894,6 +901,8 @@ this file is only for attribution of ares
 
 /* ST54H secure element on SPI5 */
 &spi5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	st54spi@0 {
 		compatible = "st,st54spi";
 		reg = <0>;

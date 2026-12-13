@@ -541,6 +541,8 @@ USB SWITCH GPIO end */
 };
 
 &i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	status = "ok";
 	aw8697_haptic@5a {
 		compatible = "awinic,aw8697_haptic";
@@ -677,6 +679,8 @@ USB SWITCH GPIO end */
 };
 
 &i2c7 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	status = "ok";
 	aw8697_haptic@5a {
 		compatible = "awinic,aw8697_haptic";
@@ -835,6 +839,8 @@ USB SWITCH GPIO end */
 
 
 &i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	et7480: et7480@42 {
 		status = "ok";
 		compatible = "mediatek,et7480-audioswitch";
@@ -878,6 +884,8 @@ USB SWITCH GPIO end */
 
 /* Audio Start */
 &i2c7 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	status = "okay";
 	cs35l41_bottom: cs35l41@40 {
 		compatible = "cirrus,cs35l41";
@@ -1004,7 +1012,9 @@ USB SWITCH GPIO end */
 
 //ST NFC for Mediateckstart
 &i2c6 {
-    st21nfc@08 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    st21nfc@8 {
       /* 6.12 ST21NFC driver binding (4.14: "mediatek,nfc" with gpio-irq-std/gpio-rst-std) */
       compatible = "st,st21nfc";
       reg = <0x08>;

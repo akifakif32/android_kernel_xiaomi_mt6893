@@ -65,7 +65,7 @@
 		status = "okay";
 	};
 
-	camera_main_af_mtk:camera_main_af@0c {
+	camera_main_af_mtk:camera_main_af@c {
 		compatible = "mediatek,camera_main_af";
 		reg = <0x0c>;
 		status = "okay";
@@ -129,7 +129,7 @@
 	#size-cells = <0>;
 	clock-frequency = <400000>;
 	mediatek,use-open-drain;
-	nfc_mtk:nfc@08 {
+	nfc_mtk:nfc@8 {
 		compatible = "mediatek,nfc";
 		reg = <0x08>;
 		status = "okay";
@@ -173,7 +173,7 @@
 		status = "okay";
 	};
 
-	camera_main_two_af_mtk:camera_main_two_af@0c {
+	camera_main_two_af_mtk:camera_main_two_af@c {
 		compatible = "mediatek,camera_main_two_af";
 		reg = <0x0c>;
 		status = "okay";
@@ -192,7 +192,7 @@
 	#size-cells = <0>;
 	clock-frequency = <400000>;
 	mediatek,use-open-drain;
-	camera_main_three_af_mtk:camera_main_three_af@0c {
+	camera_main_three_af_mtk:camera_main_three_af@c {
 		compatible = "mediatek,camera_main_three_af";
 		reg = <0x0c>;
 		status = "okay";
