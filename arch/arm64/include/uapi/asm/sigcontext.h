@@ -17,6 +17,12 @@
 #ifndef _UAPI__ASM_SIGCONTEXT_H
 #define _UAPI__ASM_SIGCONTEXT_H
 
+/*
+ * 32-bit userspace (the vendor audio HAL) is built against these exported
+ * headers too; __uint128_t does not exist there.
+ */
+#ifdef __aarch64__
+
 #ifndef __ASSEMBLY__
 
 #include <linux/types.h>
@@ -345,5 +351,7 @@ struct zt_context {
 
 #define ZT_SIG_CONTEXT_SIZE(n) \
 	(sizeof(struct zt_context) + ZT_SIG_REGS_SIZE(n))
+
+#endif /* __aarch64__ */
 
 #endif /* _UAPI__ASM_SIGCONTEXT_H */
