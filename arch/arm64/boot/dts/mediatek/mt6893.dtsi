@@ -7416,13 +7416,7 @@ cpus {
 				<0>, /*MTK_DRM_OPT_DELAYED_TRIGGER*/
 				<1>, /*MTK_DRM_OPT_OVL_EXT_LAYER*/
 				<0>, /*MTK_DRM_OPT_AOD*/
-				/*
-				 * RPO off: with the 6.12 driver a resized layer reaches OVL0_2L at
-				 * its full size at the ROI origin while the ROI is the RSZ source
-				 * size, so the frame shows a corner of the layer zoomed and OVL0_2L
-				 * underflows. The GPU composes resized layers instead.
-				 */
-				<0>, /*MTK_DRM_OPT_RPO*/
+				<1>, /*MTK_DRM_OPT_RPO*/
 				<0>, /*MTK_DRM_OPT_DUAL_PIPE*/
 				<0>, /*MTK_DRM_OPT_DC_BY_HRT*/
 				<0>, /*MTK_DRM_OPT_OVL_WCG*/
