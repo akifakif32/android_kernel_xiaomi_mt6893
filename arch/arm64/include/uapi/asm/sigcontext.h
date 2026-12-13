@@ -19,7 +19,7 @@
 
 /*
  * 32-bit userspace (the vendor audio HAL) is built against these exported
- * headers too; __uint128_t does not exist there.
+ * headers too, but this layout and __uint128_t are arm64 only.
  */
 #ifdef __aarch64__
 
@@ -352,6 +352,9 @@ struct zt_context {
 #define ZT_SIG_CONTEXT_SIZE(n) \
 	(sizeof(struct zt_context) + ZT_SIG_REGS_SIZE(n))
 
+#else
+/* Not arm64: use the next sigcontext.h in the include path (bionic's arm one). */
+#include_next <asm/sigcontext.h>
 #endif /* __aarch64__ */
 
 #endif /* _UAPI__ASM_SIGCONTEXT_H */
