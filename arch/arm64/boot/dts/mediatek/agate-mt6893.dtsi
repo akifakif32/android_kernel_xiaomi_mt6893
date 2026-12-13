@@ -194,7 +194,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 		};
 	};
 
@@ -202,7 +202,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 		};
 	};
 
@@ -211,7 +211,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 		};
 	};
 
@@ -219,7 +219,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 		};
 	};
 
@@ -228,7 +228,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -237,7 +237,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -264,7 +264,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO205__FUNC_SDA0>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
 			input-enable;
 		};
 	};
@@ -282,7 +282,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO204__FUNC_SCL0>;
 			slew-rate = <0>;
-			bias-pull-up = <11>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
 			input-enable;
 		};
 	};
