@@ -4626,9 +4626,10 @@ cpus {
 			operating-points-v2 = <&opp_table_vdec>;
 			mmdvfs-dvfsrc-vcore-supply = <&dvfsrc_vcore>;
 
-			throughput-op-rate-thresh = <120>;
+			throughput-op-rate-thresh = <0>;
 			throughput-min = <249000000>;
 			throughput-normal-max = <450000000>;
+			vdec-set-bw-in-min-freq = <1>;
 			max-op-rate-table =
 			<877088845 921600 120 2228224 60 3686400 30 8847360 15>, /* MPEG4 */
 			<826757197 921600 120 2228224 60 3686400 30 8847360 15>, /* MPEG1 */
@@ -4654,7 +4655,7 @@ cpus {
 			<1179206984 0 262 262>, /* HEIF */
 			<808996950 0 597 597>, /* VP8 */
 			<809062486 0 262 262>, /* VP9 */
-			<808539713 0 262 262>; /* AV1 */
+			<808539713 0 700 700>; /* AV1 */
 			bandwidth-table =
 			<4 0 900>,
 			<4 0 150>,
