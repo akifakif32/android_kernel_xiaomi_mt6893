@@ -7,6 +7,9 @@
  * Author: Chunfeng Yun <chunfeng.yun@mediatek.com>
  */
 
+#include <linux/delay.h>
+#include <linux/usb.h>
+
 #include "mtu3.h"
 #include "mtu3_dr.h"
 #include "mtu3_debug.h"
@@ -126,6 +129,41 @@ int ssusb_set_vbus(struct otg_switch_mtk *otg_sx, int is_on)
 
 static void ssusb_dev_role_apply(struct ssusb_mtk *ssusb, bool on);
 
+/* a device below a root hub of the xHCI this controller populated */
+static int ssusb_host_dev_match(struct usb_device *udev, void *data)
+{
+	struct ssusb_mtk *ssusb = data;
+
+	return udev->parent && udev->bus->controller->parent == ssusb->dev;
+}
+
+/*
+ * The port may only be taken from the xHCI once the USB core has removed
+ * the devices that were on it: while it still stops their endpoints the
+ * xHCI needs the port, and without it the command never completes ("HC
+ * died", no later plug gets a host). The 4.14 driver (mtu3_dr_v2.c) and
+ * MediaTek's 6.12 mtu3 wait 50 ms and then unregister the xHCI, which waits
+ * for the rest; this driver keeps the xHCI, so wait for the devices, up to
+ * 3 s for a storage device, then the same 50 ms for their slots.
+ */
+static void ssusb_host_wait_idle(struct ssusb_mtk *ssusb)
+{
+	int i;
+
+	if (!usb_for_each_dev(ssusb, ssusb_host_dev_match))
+		return;
+
+	for (i = 0; i < 300; i++) {
+		msleep(10);
+		if (!usb_for_each_dev(ssusb, ssusb_host_dev_match))
+			break;
+	}
+	if (i == 300)
+		dev_warn(ssusb->dev, "host devices not removed, taking the port\n");
+
+	msleep(50);
+}
+
 /*
  * dr_mode = "otg" with a device default (role-switch-default-mode =
  * "peripheral") and a role switch provider (extcon-mtk-usb): NONE means the
@@ -154,6 +192,13 @@ static void ssusb_mode_sw_work_dev_default(struct otg_switch_mtk *otg_sx,
 	}
 
 	if (ssusb->is_host) {
+		/*
+		 * Only an unplug takes the devices away by itself. A data role
+		 * swap keeps the partner attached until the port goes over: a
+		 * phone asking to be the host gave up waiting ("Couldn't switch").
+		 */
+		if (desired_role == USB_ROLE_NONE)
+			ssusb_host_wait_idle(ssusb);
 		pm_runtime_get_sync(ssusb->dev);
 		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_DEVICE);
 		ssusb->is_host = false;
