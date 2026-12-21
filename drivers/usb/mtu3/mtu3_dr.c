@@ -389,8 +389,8 @@ void ssusb_otg_switch_exit(struct ssusb_mtk *ssusb)
  * MediaTek phones). The port has no VBUS input (mediatek,force-vbus), so the
  * controller never sees the host go away: D+ stays pulled up and the gadget
  * stays configured after the cable is pulled. The 4.14 kernel stopped the
- * device on VBUS_OFF (mtu3_dr_agate.c) and MediaTek's 6.12 mtu3 does the same
- * for USB_ROLE_NONE. Only device and none are honoured here, a host role
+ * device for DUAL_PROP_NONE (mtu3_dr_v2.c) and MediaTek's 6.12 mtu3 does the
+ * same for USB_ROLE_NONE. Only device and none are honoured here, a host role
  * needs dr_mode = "otg".
  */
 static void ssusb_dev_role_apply(struct ssusb_mtk *ssusb, bool on)
